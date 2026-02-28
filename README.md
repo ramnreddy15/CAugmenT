@@ -1,113 +1,74 @@
-# Cat Omni-Inspect (EagleZero)
+<div align="center">
+  <img src="./eaglezero_logo.png" alt="EagleZero Logo" width="250"/>
+  <h1>Cat Omni-Inspect (EagleZero)</h1>
+  <p><strong>Transforming routine visual inspections into predictive maintenance and aftermarket revenue.</strong></p>
+</div>
 
-![EagleZero Logo](./eaglezero_logo.png)
+---
 
-EagleZero is a voice-first, camera-native inspection workflow designed for heavy equipment field operations.  
-It translates machine observations into structured inspection outcomes, actionable guidance, and service follow-up paths.
+## 🏭 The Strategic Context: Caterpillar 2026
 
-## Strategic Alignment
+Caterpillar is navigating a pivotal macroeconomic shift. To win in 2026 and beyond, solutions must address three critical business pillars:
 
-This project is positioned as a business solution aligned to Caterpillar priorities in 2025-2026:
+1. **The "Silver Tsunami" (The Skills Gap):** Master mechanics with 30 years of experience are retiring, leaving junior operators on the front lines.
+2. **The $28 Billion Services Goal:** Growth relies on doubling aftermarket parts, maintenance, and digital subscriptions—every detected anomaly is an upsell opportunity.
+3. **Zero Unplanned Downtime:** For mining and construction customers, reactive maintenance costs millions per hour. Uptime is the ultimate metric.
 
-- **Aftermarket Service Capture:** reduce friction between issue detection and service/parts action.
-- **Operational Excellence:** standardize inspection quality across variable field conditions.
-- **Workforce Augmentation:** support less-experienced technicians with contextual guidance.
-- **Minimizing Unplanned Downtime:** improve early detection and intervention workflows.
+## 🚀 The Solution: EagleZero
 
-## Product Positioning
+**EagleZero is an "Expertise Multiplier."** It is not a digitized PDF checklist; it is an intelligent, voice-first, multimodal application that acts as a veteran mechanic looking over the shoulder of a novice. 
 
-EagleZero is not a static checklist digitization tool. It is an **inspection intelligence layer** that combines:
+By analyzing live camera feeds and operator voice narration, EagleZero identifies subtle wear patterns, coaches the operator in real-time, and seamlessly funnels anomalies into the CAT dealer ecosystem.
 
-- visual evidence capture
-- structured AI classification
-- operator coaching prompts
-- inspector override and scoring controls
-- final report synthesis for service handoff
+---
 
-## Current Capabilities
+## 🧠 Core Capabilities & Business Value
 
-### Active Inspection (`app/inspection.tsx`)
+### 🛒 1-Click Service Funnel (Revenue Generation)
+When the AI visually identifies a "Cracked Side Step" or "Leaking Hydraulic Seal," it doesn't just log a failure. It immediately maps the anomaly to the specific **CAT Part Number (e.g., #4T-0522)**, checks local dealer inventory, and surfaces a direct call-to-action to order the part or dispatch a service tech.
 
-- Full-screen camera workflow optimized for field use
-- Tap-to-focus and pinch-to-zoom interaction
-- Periodic frame capture and AI analysis
-- Voice output of inspector directions
-- Real-time activity feed during processing
-- Checkmark action generates a final checklist summary
+### 👻 "Ghost of the Master Mechanic" (Augmented Coaching)
+To combat the skills gap, critical failures trigger immediate, contextual guidance. If the system flags a severe safety issue, it outputs actionable, step-by-step procedures pulled directly from CAT equipment manuals (e.g., *"1. Shut down engine. 2. Do not attempt restart. 3. Tag out ignition."*).
 
-### Inspection Summary (`app/report.tsx`)
+### 🧤 Field-Ready UX (Operational Excellence)
+Built for the realities of the job site: bright sunlight, thick work gloves, and active machinery.
+- **Voice-First Paradigm:** Operators narrate their walkaround; the AI handles the data entry.
+- **Continuous AI Vision:** Real-time frame extraction with tap-to-focus and pinch-to-zoom.
+- **High-Contrast, Large-Target UI:** Designed for low-glare visibility and zero-friction interaction.
 
-- Displays full inspection result set (not only failures)
-- Unknown/unscored items grouped in a collapsed section
-- Unknown status rendered as neutral and excluded from score math
-- Manual inspector override for status and score
-- Per-item frame association shown in result cards
-- Back navigation reopens camera to continue capture, then regenerate summary
+---
 
-## API Integration
+## 🗺️ Vision & Roadmap
 
-Configured in `src/services/inspectionApi.ts`.
+To fully realize the Digital Ecosystem, future extensions include:
+- **Acoustic/Vibration Triage:** Recording 5 seconds of engine audio to detect "rattling" or "hissing" that visual inspections miss.
+- **Fleet-Wide "Contagion" Alerts:** Aggregating specific wear patterns across a quarry's fleet to trigger preemptive inspections on sister machines.
 
-- `PUT /generate_checklist`  
-  initializes checklist context for selected machine part
-- `PUT /image`  
-  submits single-frame classification payload (`part`, `image_base64`, similarity controls)
-- `PUT /final-checklist`  
-  compiles final inspection checklist used by summary screen
+---
 
-## Data and Scoring Model
+## 📱 App Architecture & Flow
 
-- State management: `src/store/inspectionStore.ts`
-- Types: `src/types/inspection.ts`
-- Result model supports `Unknown` status with `score = null`
-- Overall score calculation excludes unscored items
-- Critical findings still drive failed overall status
+EagleZero is built on **React Native / Expo** with a Zustand state management layer, interfacing with a multimodal AI backend.
 
-## Roadmap: High-Impact Extensions
+1. **Dashboard (`app/index.tsx`):** Fleet overview and inspection initialization.
+2. **Active Inspection (`app/inspection.tsx`):** The multimodal capture engine. Streams camera frames and microphone audio while rendering a real-time AI processing feed.
+3. **Summary & Checkout (`app/report.tsx`):** The final synthesis. Displays all scored findings, groups "Unknown" (unscored) items for manual inspector review, attaches the exact visual evidence for every item, and drives the aftermarket parts funnel.
 
-Planned feature tracks to strengthen strategic value:
+---
 
-1. **1-Click Service Funnel**
-   - map findings to part numbers, dealer availability, and service dispatch actions
-2. **Augmented Coaching**
-   - deliver stepwise operating guidance for critical safety conditions
-3. **Acoustic Signal Triage**
-   - add engine/asset audio capture to support non-visual anomaly detection
-4. **Fleet Pattern Intelligence**
-   - aggregate repeated wear signatures across machines for preemptive inspection alerts
-
-## Local Development
+## 🛠️ Local Development
 
 ### Prerequisites
-
 - Node.js 18+
-- npm
-- Expo Go or local simulator/device tooling
+- npm or yarn
+- Expo Go app on iOS/Android device
 
-### Install and Run
-
+### Quick Start
 ```bash
+# 1. Install dependencies
 npm install
+
+# 2. Start the Expo development server
 npm start
 ```
-
-Common scripts:
-
-- `npm run android`
-- `npm run ios`
-- `npm run web`
-- `npm run typecheck`
-
-## Repository Structure
-
-```text
-app/                    # Expo Router screens
-src/components/         # UI and inspection cards
-src/services/           # API integration and payload mapping
-src/store/              # Zustand session and scoring state
-src/types/              # Shared domain types
-```
-
-## Reference
-
-- Product and UX baseline: `../SPEC.md`
+*Scan the QR code in your terminal using your phone's camera (iOS) or the Expo Go app (Android).*
