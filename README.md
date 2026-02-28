@@ -1,6 +1,6 @@
 <div align="center">
+  <h1>EagleZero</h1>
   <img src="./eaglezero_logo.png" alt="EagleZero Logo" width="250"/>
-  <h1>Cat Omni-Inspect (EagleZero)</h1>
   <p><strong>Transforming routine visual inspections into predictive maintenance and aftermarket revenue.</strong></p>
 </div>
 
