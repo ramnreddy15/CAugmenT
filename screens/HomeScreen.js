@@ -3,11 +3,11 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   SafeAreaView,
   ScrollView,
   Dimensions,
 } from 'react-native';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useSharedValue,
@@ -70,7 +70,7 @@ export default function HomeScreen({ navigation }) {
           </View>
 
           {/* Main Action Card */}
-          <Animated.View style={[styles.mainCard, animatedStyle]}>
+          <Animated.View style={[styles.mainCard, animatedStyle]} pointerEvents="box-none">
             <TouchableOpacity
               style={styles.mainButton}
               onPress={handleNewInspection}

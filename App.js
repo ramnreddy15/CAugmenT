@@ -1,3 +1,4 @@
+import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -30,15 +31,27 @@ export default function App() {
   // Always call useFonts hook (React rules)
   const [fontsLoaded, fontError] = useFonts(fontsToLoad);
 
+  const hasFontsToLoad = Object.keys(fontsToLoad).length > 0;
+  const readyToShow = !hasFontsToLoad || fontsLoaded || fontError;
+
   useEffect(() => {
-    // Hide splash screen - fonts loading is optional
-    if (fontsLoaded || fontError || Object.keys(fontsToLoad).length === 0) {
-      SplashScreen.hideAsync();
-    }
-  }, [fontsLoaded, fontError]);
+    if (!readyToShow) return;
+    SplashScreen.hideAsync();
+  }, [readyToShow]);
+
+  // When no fonts to load, hide splash as soon as we're mounted
+  useEffect(() => {
+    if (!hasFontsToLoad) SplashScreen.hideAsync();
+  }, [hasFontsToLoad]);
+
+  // Fallback: ensure splash never stays forever
+  useEffect(() => {
+    const t = setTimeout(() => SplashScreen.hideAsync(), 1500);
+    return () => clearTimeout(t);
+  }, []);
 
   // Show app (fonts are optional, will use system fonts if custom fonts unavailable)
-  if (!fontsLoaded && !fontError && Object.keys(fontsToLoad).length > 0) {
+  if (hasFontsToLoad && !fontsLoaded && !fontError) {
     return null; // Still loading fonts
   }
 
