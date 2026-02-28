@@ -339,8 +339,18 @@ export default function Inspection() {
         });
         const baseReport = useInspectionStore.getState().latestReport;
         if (baseReport) {
+          const priorItemFrameByChecklist = new Map(
+            baseReport.anomalies.map((item) => [item.checklistItem.toLowerCase(), item.imageUri ?? null])
+          );
+          const mergedFinalItems = finalResult.anomalies.map((item) => ({
+            ...item,
+            imageUri:
+              item.imageUri ??
+              priorItemFrameByChecklist.get(item.checklistItem.toLowerCase()) ??
+              null,
+          }));
           const finalItems =
-            finalResult.anomalies.length > 0 ? finalResult.anomalies : baseReport.anomalies;
+            mergedFinalItems.length > 0 ? mergedFinalItems : baseReport.anomalies;
           const computed = computeReportFromAnomalies(finalItems);
           setReport({
             ...baseReport,

@@ -1,178 +1,113 @@
-# EagleZero - AI-Powered Inspection App
+# Cat Omni-Inspect (EagleZero)
 
-A modern React Native app built with Expo for AI-powered equipment inspections. Capture photos, generate detailed reports, and identify parts using advanced AI technology.
+![EagleZero Logo](./eaglezero_logo.png)
 
-## Features
+EagleZero is a voice-first, camera-native inspection workflow designed for heavy equipment field operations.  
+It translates machine observations into structured inspection outcomes, actionable guidance, and service follow-up paths.
 
-- 📸 **Photo Capture**: Take multiple photos during inspections
-- 🤖 **AI Report Generation**: Automatically generate comprehensive inspection reports
-- 🔍 **Parts Identification**: Visual parts identification with fitment certainty
-- 📊 **Detailed Analytics**: Efficiency and safety scores with actionable insights
-- 🎨 **Modern UI**: Beautiful animations and design with gradient themes
-- 📱 **Expo Go Compatible**: Test directly on your iPhone using Expo Go
+## Strategic Alignment
 
-## Prerequisites
+This project is positioned as a business solution aligned to Caterpillar priorities in 2025-2026:
 
-- Node.js (v16 or higher)
-- npm or yarn
-- Expo Go app installed on your iPhone ([iOS App Store](https://apps.apple.com/app/expo-go/id982107779))
-- iOS device or simulator
+- **Aftermarket Service Capture:** reduce friction between issue detection and service/parts action.
+- **Operational Excellence:** standardize inspection quality across variable field conditions.
+- **Workforce Augmentation:** support less-experienced technicians with contextual guidance.
+- **Minimizing Unplanned Downtime:** improve early detection and intervention workflows.
 
-## Setup Instructions
+## Product Positioning
 
-1. **Install Dependencies**
-   ```bash
-   npm install
-   ```
+EagleZero is not a static checklist digitization tool. It is an **inspection intelligence layer** that combines:
 
-2. **Install Fonts**
-   The app uses Inter font family. Download the fonts from [Google Fonts](https://fonts.google.com/specimen/Inter) and place them in the `assets/fonts/` directory:
-   - Inter-Bold.ttf
-   - Inter-SemiBold.ttf
-   - Inter-Medium.ttf
-   - Inter-Regular.ttf
+- visual evidence capture
+- structured AI classification
+- operator coaching prompts
+- inspector override and scoring controls
+- final report synthesis for service handoff
 
-   Alternatively, you can use the provided script:
-   ```bash
-   # On macOS/Linux
-   ./scripts/download-fonts.sh
-   
-   # Or manually create the fonts directory and download from:
-   # https://github.com/rsms/inter/releases
-   ```
+## Current Capabilities
 
-3. **Create Assets**
-   Create placeholder images in the `assets/` directory:
-   - `icon.png` (1024x1024)
-   - `splash.png` (1242x2436)
-   - `adaptive-icon.png` (1024x1024)
-   - `favicon.png` (48x48)
+### Active Inspection (`app/inspection.tsx`)
 
-   Or use Expo's asset generation:
-   ```bash
-   npx expo install expo-asset
-   ```
+- Full-screen camera workflow optimized for field use
+- Tap-to-focus and pinch-to-zoom interaction
+- Periodic frame capture and AI analysis
+- Voice output of inspector directions
+- Real-time activity feed during processing
+- Checkmark action generates a final checklist summary
 
-4. **Start the Development Server**
-   ```bash
-   npm start
-   ```
+### Inspection Summary (`app/report.tsx`)
 
-5. **Run on iPhone**
-   - Open Expo Go app on your iPhone
-   - Scan the QR code displayed in the terminal
-   - The app will load on your device
-
-## Project Structure
-
-```
-eaglezero/
-├── App.js                 # Main app entry point
-├── screens/
-│   ├── HomeScreen.js      # Main dashboard
-│   ├── CameraScreen.js    # Photo capture interface
-│   ├── ReportScreen.js    # AI-generated report display
-│   └── HistoryScreen.js   # Inspection history
-├── services/
-│   └── api.js            # Fake API service (replace with real API)
-├── assets/
-│   └── fonts/            # Inter font files
-└── package.json
-```
+- Displays full inspection result set (not only failures)
+- Unknown/unscored items grouped in a collapsed section
+- Unknown status rendered as neutral and excluded from score math
+- Manual inspector override for status and score
+- Per-item frame association shown in result cards
+- Back navigation reopens camera to continue capture, then regenerate summary
 
 ## API Integration
 
-The app currently uses a fake API service located in `services/api.js`. To connect to your backend:
+Configured in `src/services/inspectionApi.ts`.
 
-1. Update the `apiService` in `services/api.js`
-2. Replace the fake functions with actual API calls
-3. Update the base URL and endpoints as needed
+- `PUT /generate_checklist`  
+  initializes checklist context for selected machine part
+- `PUT /image`  
+  submits single-frame classification payload (`part`, `image_base64`, similarity controls)
+- `PUT /final-checklist`  
+  compiles final inspection checklist used by summary screen
 
-Example:
-```javascript
-const API_BASE_URL = 'https://your-api.com';
+## Data and Scoring Model
 
-export const apiService = {
-  generateReport: async (photos, metadata) => {
-    const response = await fetch(`${API_BASE_URL}/api/reports`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ photos, metadata }),
-    });
-    return response.json();
-  },
-  // ... other methods
-};
+- State management: `src/store/inspectionStore.ts`
+- Types: `src/types/inspection.ts`
+- Result model supports `Unknown` status with `score = null`
+- Overall score calculation excludes unscored items
+- Critical findings still drive failed overall status
+
+## Roadmap: High-Impact Extensions
+
+Planned feature tracks to strengthen strategic value:
+
+1. **1-Click Service Funnel**
+   - map findings to part numbers, dealer availability, and service dispatch actions
+2. **Augmented Coaching**
+   - deliver stepwise operating guidance for critical safety conditions
+3. **Acoustic Signal Triage**
+   - add engine/asset audio capture to support non-visual anomaly detection
+4. **Fleet Pattern Intelligence**
+   - aggregate repeated wear signatures across machines for preemptive inspection alerts
+
+## Local Development
+
+### Prerequisites
+
+- Node.js 18+
+- npm
+- Expo Go or local simulator/device tooling
+
+### Install and Run
+
+```bash
+npm install
+npm start
 ```
 
-## Features Overview
+Common scripts:
 
-### Home Screen
-- Modern gradient design
-- Quick access to new inspections
-- Statistics dashboard
-- Navigation to history
+- `npm run android`
+- `npm run ios`
+- `npm run web`
+- `npm run typecheck`
 
-### Camera Screen
-- Real-time camera preview
-- Multiple photo capture
-- Gallery integration
-- Photo management (add/remove)
+## Repository Structure
 
-### Report Screen
-- AI-generated inspection summary
-- Categorized issues (safety, maintenance)
-- Parts identification with fitment scores
-- AI insights and recommendations
-- Photo analysis
+```text
+app/                    # Expo Router screens
+src/components/         # UI and inspection cards
+src/services/           # API integration and payload mapping
+src/store/              # Zustand session and scoring state
+src/types/              # Shared domain types
+```
 
-### History Screen
-- Past inspection reports
-- Quick status overview
-- Easy navigation to detailed reports
+## Reference
 
-## Design System
-
-- **Primary Colors**: Dark blue gradient (#1a1a2e → #16213e → #0f3460)
-- **Accent Color**: Cyan (#00d4ff)
-- **Typography**: Inter font family
-- **Animations**: React Native Reanimated
-- **Gradients**: Expo Linear Gradient
-
-## Technologies Used
-
-- React Native
-- Expo SDK 51
-- React Navigation
-- React Native Reanimated (animations)
-- Expo Camera
-- Expo Image Picker
-- Expo Linear Gradient
-- Expo Font
-
-## Development Notes
-
-- The app is optimized for iPhone but works on Android as well
-- All animations use React Native Reanimated for smooth 60fps performance
-- The fake API simulates a 2-second delay to mimic real network requests
-- Photos are stored locally and passed between screens via navigation params
-
-## Future Enhancements
-
-- Voice input for inspection notes
-- Offline mode with local storage
-- Cloud sync for reports
-- Real-time collaboration
-- Advanced AI model integration
-- Export reports as PDF
-- Push notifications for critical issues
-
-## License
-
-MIT License - Feel free to use this project for your hackathon submission!
-
-## Support
-
-For issues or questions, please refer to the Expo documentation:
-- [Expo Documentation](https://docs.expo.dev/)
-- [React Native Documentation](https://reactnative.dev/)
+- Product and UX baseline: `../SPEC.md`
