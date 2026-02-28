@@ -4,8 +4,10 @@
     "slug": "eaglezero",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "scheme": "eaglezero",
+    "userInterfaceStyle": "automatic",
     "plugins": [
+      "expo-router",
       [
         "expo-camera",
         {

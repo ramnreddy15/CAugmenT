@@ -3,9 +3,18 @@
 import * as FileSystem from 'expo-file-system/legacy';
 
 const MOONDREAM_ENDPOINT = 'https://chargers-courtesy-tags-camping.trycloudflare.com/v1';
+const STRUCTURED_INSPECT_BASE_URL = 'https://another-restrictions-stream-hartford.trycloudflare.com';
+const DEFAULT_MOONDREAM_INTERNAL_ENDPOINT = 'http://127.0.0.1:2021/v1';
+const DEFAULT_OLLAMA_BASE_URL = 'http://127.0.0.1:11434';
 const DEFAULT_QUESTION = 'What do you see in this image?';
+const DEFAULT_AUDIO_QUESTION = 'Transcribe and summarize this recording.';
 
 const FAKE_DELAY = 2000; // Simulate network delay
+const CAT_LOADING_LINES = [
+  'Analyzing structural integrity...',
+  'Cross-referencing Cat standard DB...',
+  'Verifying component tolerance bands...',
+];
 
 const generateFakeReport = async (photos, metadata) => {
   // Simulate API delay
@@ -131,6 +140,106 @@ const queryImageWithMoondream = async (imageUri, question = DEFAULT_QUESTION) =>
   }
 };
 
+/**
+ * Send an audio clip to the same backend and get a text answer.
+ * @param {string} audioUri - Local file URI of the recording
+ * @param {string} [question] - Prompt to ask about the recording
+ * @returns {Promise<{ answer?: string, request_id?: string, error?: string }>}
+ */
+const queryAudioWithMoondream = async (
+  audioUri,
+  question = DEFAULT_AUDIO_QUESTION
+) => {
+  try {
+    const base64 = await FileSystem.readAsStringAsync(audioUri, {
+      encoding: FileSystem.EncodingType?.Base64 ?? 'base64',
+    });
+    const ext = (audioUri.split('.').pop() || 'm4a').toLowerCase();
+    const mime =
+      ext === 'wav'
+        ? 'audio/wav'
+        : ext === 'mp3'
+          ? 'audio/mpeg'
+          : ext === 'aac'
+            ? 'audio/aac'
+            : ext === 'caf'
+              ? 'audio/x-caf'
+              : 'audio/mp4';
+    const audioUrl = `data:${mime};base64,${base64}`;
+
+    const res = await fetch(`${MOONDREAM_ENDPOINT}/query`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ audio_url: audioUrl, question }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { error: data.error || data.message || `Request failed: ${res.status}`, answer: null };
+    }
+
+    const answer = data.answer ?? data.transcript ?? data.text ?? null;
+    return { answer, request_id: data.request_id };
+  } catch (e) {
+    return { error: e.message || 'Failed to query audio', answer: null };
+  }
+};
+
+/**
+ * Request structured inspection output from the /inspect API.
+ * The backend accepts either image_path or audio_path plus model endpoint settings.
+ * @param {{imageUri?: string, audioUri?: string, moondreamEndpoint?: string, ollamaBaseUrl?: string}} params
+ * @returns {Promise<{ data?: object, error?: string }>}
+ */
+const inspectStructuredMedia = async ({
+  imageUri,
+  audioUri,
+  moondreamEndpoint = DEFAULT_MOONDREAM_INTERNAL_ENDPOINT,
+  ollamaBaseUrl = DEFAULT_OLLAMA_BASE_URL,
+}) => {
+  try {
+    const body = {
+      moondream_endpoint: moondreamEndpoint,
+      ollama_base_url: ollamaBaseUrl,
+    };
+
+    if (imageUri) {
+      const isServerAbsolutePath =
+        imageUri.startsWith('/') && !imageUri.startsWith('//');
+
+      if (isServerAbsolutePath) {
+        body.image_path = imageUri;
+      } else {
+        const base64 = await FileSystem.readAsStringAsync(imageUri, {
+          encoding: FileSystem.EncodingType?.Base64 ?? 'base64',
+        });
+        const ext = (imageUri.split('.').pop() || 'jpg').toLowerCase();
+        const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
+        body.image_data_url = `data:${mime};base64,${base64}`;
+      }
+    }
+
+    if (audioUri) {
+      body.audio_path = audioUri;
+    }
+
+    const res = await fetch(`${STRUCTURED_INSPECT_BASE_URL}/inspect`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { error: data.error || data.message || `Request failed: ${res.status}` };
+    }
+
+    return { data };
+  } catch (e) {
+    return { error: e.message || 'Failed to request structured inspection' };
+  }
+};
+
 const identifyParts = async (photo) => {
   await new Promise(resolve => setTimeout(resolve, 1500));
 
@@ -159,10 +268,61 @@ const identifyParts = async (photo) => {
   ];
 };
 
+/**
+ * Hackathon-safe wizard-of-oz inspection flow.
+ * Captures transcript + image metadata and returns Cat-style JSON.
+ * @param {{ transcript: string, imageUri?: string, onStatus?: (message: string) => void }} params
+ */
+const runMockInspectionTurn = async ({ transcript, imageUri, onStatus }) => {
+  try {
+    for (const line of CAT_LOADING_LINES) {
+      onStatus?.(line);
+      await new Promise((resolve) => setTimeout(resolve, 700));
+    }
+
+    const lowerTranscript = String(transcript || '').toLowerCase();
+    const mentionsStep = lowerTranscript.includes('step');
+
+    const anomalies = [
+      {
+        component: mentionsStep ? 'Lower Step' : 'Mirrors',
+        severity: mentionsStep ? 'Critical' : 'Normal',
+        description: mentionsStep
+          ? 'Bent inward compromising safe access.'
+          : 'No cracks or visibility issues observed.',
+        recommended_action: mentionsStep ? 'Immediate replacement' : 'Continue monitoring',
+        partMatch: mentionsStep ? '4T-0522' : null,
+        dealer: mentionsStep ? 'Ziegler Cat' : null,
+        imageUri: imageUri || null,
+      },
+    ];
+
+    return {
+      data: {
+        machineId: '320-EXC-04',
+        overallStatus: mentionsStep ? 'Failed' : 'Passed',
+        anomalies,
+        inspectedAt: new Date().toISOString(),
+      },
+    };
+  } catch (e) {
+    return { error: e.message || 'Failed to run mock inspection turn' };
+  }
+};
+
 export const apiService = {
   generateReport: generateFakeReport,
   identifyParts: identifyParts,
   queryImageWithMoondream,
+  queryAudioWithMoondream,
+  inspectStructuredMedia,
+  runMockInspectionTurn,
 };
 
-export { queryImageWithMoondream, MOONDREAM_ENDPOINT };
+export {
+  queryImageWithMoondream,
+  queryAudioWithMoondream,
+  inspectStructuredMedia,
+  runMockInspectionTurn,
+  MOONDREAM_ENDPOINT,
+};
