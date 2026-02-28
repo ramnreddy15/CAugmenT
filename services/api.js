@@ -1,5 +1,9 @@
-// Fake API service for report generation
-// Replace this with actual API calls when backend is ready
+// API service for report generation and Moondream vision
+
+import * as FileSystem from 'expo-file-system/legacy';
+
+const MOONDREAM_ENDPOINT = 'https://chargers-courtesy-tags-camping.trycloudflare.com/v1';
+const DEFAULT_QUESTION = 'What do you see in this image?';
 
 const FAKE_DELAY = 2000; // Simulate network delay
 
@@ -95,6 +99,38 @@ const generateFakeReport = async (photos, metadata) => {
   };
 };
 
+/**
+ * Send an image to the Moondream endpoint and get a text answer.
+ * Uses the same format as the Python script: image + question -> { answer }.
+ * @param {string} imageUri - Local file URI of the image
+ * @param {string} [question] - Question to ask (default: "What do you see in this image?")
+ * @returns {Promise<{ answer?: string, request_id?: string, error?: string }>}
+ */
+const queryImageWithMoondream = async (imageUri, question = DEFAULT_QUESTION) => {
+  try {
+    const base64 = await FileSystem.readAsStringAsync(imageUri, {
+      encoding: FileSystem.EncodingType?.Base64 ?? 'base64',
+    });
+    const ext = (imageUri.split('.').pop() || 'jpg').toLowerCase();
+    const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
+    const imageUrl = `data:${mime};base64,${base64}`;
+
+    const res = await fetch(`${MOONDREAM_ENDPOINT}/query`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image_url: imageUrl, question }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { error: data.error || data.message || `Request failed: ${res.status}`, answer: null };
+    }
+    return { answer: data.answer ?? null, request_id: data.request_id };
+  } catch (e) {
+    return { error: e.message || 'Failed to query image', answer: null };
+  }
+};
+
 const identifyParts = async (photo) => {
   await new Promise(resolve => setTimeout(resolve, 1500));
 
@@ -126,4 +162,7 @@ const identifyParts = async (photo) => {
 export const apiService = {
   generateReport: generateFakeReport,
   identifyParts: identifyParts,
+  queryImageWithMoondream,
 };
+
+export { queryImageWithMoondream, MOONDREAM_ENDPOINT };
