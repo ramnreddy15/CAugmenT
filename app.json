@@ -4,43 +4,21 @@
     "slug": "eaglezero",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#1a1a2e"
-    },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.eaglezero.app"
-    },
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#1a1a2e"
-      }
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
+    "userInterfaceStyle": "dark",
     "plugins": [
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow EagleZero to access your camera to take inspection photos."
+          "cameraPermission": "Allow EagleZero to access your camera for inspections.",
+          "recordAudioAndroid": false
         }
       ],
       [
-        "expo-image-picker",
+        "expo-av",
         {
-          "photosPermission": "Allow EagleZero to access your photos to select inspection images."
+          "microphonePermission": "Allow EagleZero to record audio notes."
         }
-      ],
-      "expo-font"
+      ]
     ]
   }
 }
