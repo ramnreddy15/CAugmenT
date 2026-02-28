@@ -10,12 +10,18 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Audio } from 'expo-av';
 import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
+import { addPhoto, addAudioClip } from './utils/mediaStorage';
+import MediaScreen from './screens/MediaScreen';
 
-export default function App() {
+const Stack = createStackNavigator();
+
+function MainScreen({ navigation }) {
   const [permission, requestPermission] = useCameraPermissions();
   const [microphonePermission, requestMicrophonePermission] = Audio.usePermissions();
   const [photos, setPhotos] = useState([]);
@@ -42,10 +48,18 @@ export default function App() {
       });
 
       if (photo?.uri) {
-        setPhotos((prev) => [
-          ...prev,
-          { uri: photo.uri, timestamp: new Date().toISOString() },
-        ]);
+        try {
+          const persisted = await addPhoto({
+            uri: photo.uri,
+            timestamp: new Date().toISOString(),
+          });
+          setPhotos((prev) => [...prev, persisted]);
+        } catch (e) {
+          setPhotos((prev) => [
+            ...prev,
+            { uri: photo.uri, timestamp: new Date().toISOString() },
+          ]);
+        }
       }
     } catch (error) {
       console.warn('Failed to capture photo:', error);
@@ -96,10 +110,18 @@ export default function App() {
       const uri = activeRecording.getURI();
 
       if (uri) {
-        setAudioClips((prev) => [
-          ...prev,
-          { uri, timestamp: new Date().toISOString() },
-        ]);
+        try {
+          const persisted = await addAudioClip({
+            uri,
+            timestamp: new Date().toISOString(),
+          });
+          setAudioClips((prev) => [...prev, persisted]);
+        } catch (e) {
+          setAudioClips((prev) => [
+            ...prev,
+            { uri, timestamp: new Date().toISOString() },
+          ]);
+        }
       }
     } catch (error) {
       console.warn('Failed to stop audio recording:', error);
@@ -241,6 +263,12 @@ export default function App() {
       <View style={styles.appContent}>
         <View style={styles.header}>
           <Text style={styles.title}>EagleZero</Text>
+          <TouchableOpacity
+            style={styles.mediaLink}
+            onPress={() => navigation.navigate('Media')}
+          >
+            <Text style={styles.mediaLinkText}>Past photos & recordings</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.cameraContainer}>
@@ -334,6 +362,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 8,
     minHeight: 48,
+  },
+  mediaLink: {
+    marginTop: 4,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+  },
+  mediaLinkText: {
+    fontSize: 14,
+    color: '#00d4ff',
+    fontWeight: '600',
   },
   title: {
     fontSize: 30,
@@ -462,3 +500,17 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
 });
+
+export default function App() {
+  return (
+    <>
+      <StatusBar style="light" />
+      <NavigationContainer>
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="Main" component={MainScreen} />
+          <Stack.Screen name="Media" component={MediaScreen} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </>
+  );
+}
