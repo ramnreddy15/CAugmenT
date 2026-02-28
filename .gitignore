@@ -1,0 +1,3 @@
+.SECRETS
+*.js
+__pycache__/*

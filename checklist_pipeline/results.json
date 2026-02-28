@@ -1,0 +1,866 @@
+[
+  {
+    "id": "tires_wheels_stem_caps_lug_nuts",
+    "section": "from_ground",
+    "checklist_item": "Tires, wheels, stem caps, lug nuts",
+    "inspection_focus": "look for inflation issues, leaks, damage, wear",
+    "prompt": "CAT wheel loader walkaround: Inspect tires, wheels, stem caps, lug nuts for inflation issues, leaks, damage, wear. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"tire\": \"PASS\",\n  \"wheel\": \"PASS\",\n  \"stem_cap\": \"PASS\",\n  \"lug_nuts\": \"PASS\",\n  \"inflation_issues\": \"PASS\",\n  \"leaks\": \"PASS\",\n  \"damage\": \"PASS\",\n  \"wear\": \"PASS\",\n  \"confidence\": \"PASS\",\n  \"required_comment\": \"No visible issues detected.\"\n}",
+      "_stats": {
+        "tokens": 25,
+        "duration": 10.36,
+        "tokens_per_sec": 2.4
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "tire": "PASS",
+      "wheel": "PASS",
+      "stem_cap": "PASS",
+      "lug_nuts": "PASS",
+      "inflation_issues": "PASS",
+      "leaks": "PASS",
+      "damage": "PASS",
+      "wear": "PASS",
+      "confidence": "PASS",
+      "required_comment": "No visible issues detected."
+    }
+  },
+  {
+    "id": "bucket_cutting_edge_moldboard",
+    "section": "from_ground",
+    "checklist_item": "Bucket cutting edge, moldboard",
+    "inspection_focus": "look for excessive wear, damage",
+    "prompt": "CAT wheel loader walkaround: Inspect bucket cutting edge and moldboard for excessive wear or damage. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"bucket cutting edge and moldboard\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"The bucket cutting edge and moldboard show no visible excessive wear or damage.\"\n}",
+      "_stats": {
+        "tokens": 26,
+        "duration": 4.07,
+        "tokens_per_sec": 6.4
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "bucket cutting edge and moldboard",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "The bucket cutting edge and moldboard show no visible excessive wear or damage."
+    }
+  },
+  {
+    "id": "bucket_lift_tilt_cylinders_lines_hoses",
+    "section": "from_ground",
+    "checklist_item": "Bucket lift and tilt cylinders, all lines and hoses",
+    "inspection_focus": "look for excessive wear, damage, leaks",
+    "prompt": "CAT wheel loader walkaround: Inspect bucket lift/tilt cylinders and all lines/hoses for excessive wear, damage, leaks. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"bucket\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"The bucket appears to be in good condition, with no visible damage or leaks.\"\n}",
+      "_stats": {
+        "tokens": 23,
+        "duration": 3.62,
+        "tokens_per_sec": 6.4
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "bucket",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "The bucket appears to be in good condition, with no visible damage or leaks."
+    }
+  },
+  {
+    "id": "loader_frame_arms",
+    "section": "from_ground",
+    "checklist_item": "Loader frame, arms",
+    "inspection_focus": "look for excessive wear, damage",
+    "prompt": "CAT wheel loader walkaround: Inspect loader frame and arms for excessive wear or damage. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"frame and arms\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Confirm loader frame and arms show no excessive wear or damage.\"\n}",
+      "_stats": {
+        "tokens": 22,
+        "duration": 3.99,
+        "tokens_per_sec": 5.5
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "frame and arms",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Confirm loader frame and arms show no excessive wear or damage."
+    }
+  },
+  {
+    "id": "underneath_machine",
+    "section": "from_ground",
+    "checklist_item": "Underneath machine",
+    "inspection_focus": "look for leaks, damage",
+    "prompt": "CAT wheel loader walkaround: Inspect underneath machine for leaks or damage. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"Undercarriage\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Inspect underneath machine for leaks or damage.\"\n}",
+      "_stats": {
+        "tokens": 16,
+        "duration": 3.69,
+        "tokens_per_sec": 4.3
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "Undercarriage",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Inspect underneath machine for leaks or damage."
+    }
+  },
+  {
+    "id": "differentials_brakes_transmission",
+    "section": "from_ground",
+    "checklist_item": "Differentials, brakes, transmission",
+    "inspection_focus": "look for leaks",
+    "prompt": "CAT wheel loader walkaround: Inspect differentials, brakes, transmission for leaks. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"differentials\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"No visible leaks detected.\"\n}",
+      "_stats": {
+        "tokens": 13,
+        "duration": 3.42,
+        "tokens_per_sec": 3.8
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "differentials",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "No visible leaks detected."
+    }
+  },
+  {
+    "id": "steps_and_handholds",
+    "section": "from_ground",
+    "checklist_item": "Steps and handholds",
+    "inspection_focus": "check condition, cleanliness",
+    "prompt": "CAT wheel loader walkaround: Inspect steps and handholds for condition and cleanliness. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"steps and handholds\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Inspect steps and handholds for condition and cleanliness.\"\n}",
+      "_stats": {
+        "tokens": 19,
+        "duration": 3.82,
+        "tokens_per_sec": 5.0
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "steps and handholds",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Inspect steps and handholds for condition and cleanliness."
+    }
+  },
+  {
+    "id": "fuel_tank",
+    "section": "from_ground",
+    "checklist_item": "Fuel tank",
+    "inspection_focus": "check fuel level, damage, leaks",
+    "prompt": "CAT wheel loader walkaround: Inspect fuel tank for fuel level, damage, leaks. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"fuel tank\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Inspect fuel tank for fuel level, damage, leaks.\"\n}",
+      "_stats": {
+        "tokens": 18,
+        "duration": 3.72,
+        "tokens_per_sec": 4.8
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "fuel tank",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Inspect fuel tank for fuel level, damage, leaks."
+    }
+  },
+  {
+    "id": "differential_final_drive_oil",
+    "section": "from_ground",
+    "checklist_item": "Differential and final drive oil",
+    "inspection_focus": "check fluid level",
+    "prompt": "CAT wheel loader walkaround: Inspect differential and final drive oil fluid level. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"Differential\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Confirm differential operation and final drive oil level.\"\n}",
+      "_stats": {
+        "tokens": 17,
+        "duration": 3.62,
+        "tokens_per_sec": 4.7
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "Differential",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Confirm differential operation and final drive oil level."
+    }
+  },
+  {
+    "id": "front_rear_axle",
+    "section": "from_ground",
+    "checklist_item": "Front and rear axle",
+    "inspection_focus": "look for leaks, damage, wear",
+    "prompt": "CAT wheel loader walkaround: Inspect front and rear axle for leaks, damage, wear. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"axle\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Inspect front and rear axle for leaks, damage, wear.\"\n}",
+      "_stats": {
+        "tokens": 18,
+        "duration": 4.11,
+        "tokens_per_sec": 4.4
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "axle",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Inspect front and rear axle for leaks, damage, wear."
+    }
+  },
+  {
+    "id": "hydraulic_tank",
+    "section": "from_ground",
+    "checklist_item": "Hydraulic tank",
+    "inspection_focus": "check fluid level, damage, leaks",
+    "prompt": "CAT wheel loader walkaround: Inspect hydraulic tank for fluid level, damage, leaks. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"hydraulic tank\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"The hydraulic tank appears to be in good condition with no visible leaks or damage.\"\n}",
+      "_stats": {
+        "tokens": 25,
+        "duration": 3.97,
+        "tokens_per_sec": 6.3
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "hydraulic tank",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "The hydraulic tank appears to be in good condition with no visible leaks or damage."
+    }
+  },
+  {
+    "id": "transfer_drive_hydrostatic_oil",
+    "section": "from_ground",
+    "checklist_item": "Transfer drive (hydrostatic) oil (902-914)",
+    "inspection_focus": "check fluid level",
+    "prompt": "CAT wheel loader walkaround: Inspect transfer drive (hydrostatic) oil fluid level (902-914). Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"transfer drive\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"The transfer drive oil level appears to be within the normal operating range.\"\n}",
+      "_stats": {
+        "tokens": 23,
+        "duration": 3.65,
+        "tokens_per_sec": 6.3
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "transfer drive",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "The transfer drive oil level appears to be within the normal operating range."
+    }
+  },
+  {
+    "id": "transmission_oil",
+    "section": "from_ground",
+    "checklist_item": "Transmission oil (910-938)",
+    "inspection_focus": "check fluid level",
+    "prompt": "CAT wheel loader walkaround: Inspect transmission oil fluid level (910-938). Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"Transmission oil level\",\n  \"status\": \"PASS\",\n  \"confidence\": \"High\",\n  \"required_comment\": \"No comment required.\"\n}",
+      "_stats": {
+        "tokens": 14,
+        "duration": 3.48,
+        "tokens_per_sec": 4.0
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "Transmission oil level",
+      "status": "PASS",
+      "confidence": "High",
+      "required_comment": "No comment required."
+    }
+  },
+  {
+    "id": "lights_front_rear",
+    "section": "from_ground",
+    "checklist_item": "Lights, front and rear",
+    "inspection_focus": "check function, damaged lens/housing/wiring",
+    "prompt": "CAT wheel loader walkaround: Inspect front and rear lights for function, damaged lens/housing/wiring. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"Headlights\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Confirm headlight functionality and replace if damaged.\"\n}",
+      "_stats": {
+        "tokens": 16,
+        "duration": 3.69,
+        "tokens_per_sec": 4.3
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "Headlights",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Confirm headlight functionality and replace if damaged."
+    }
+  },
+  {
+    "id": "battery_compartment",
+    "section": "from_ground",
+    "checklist_item": "Battery compartment",
+    "inspection_focus": "check cleanliness, connections, loose nuts and bolts",
+    "prompt": "CAT wheel loader walkaround: Inspect battery compartment for cleanliness, connections, loose nuts/bolts. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"battery compartment\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"The battery compartment appears clean, with no visible signs of damage or corrosion.\"\n}",
+      "_stats": {
+        "tokens": 23,
+        "duration": 3.79,
+        "tokens_per_sec": 6.1
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "battery compartment",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "The battery compartment appears clean, with no visible signs of damage or corrosion."
+    }
+  },
+  {
+    "id": "def_tank",
+    "section": "from_ground",
+    "checklist_item": "Diesel exhaust fluid (DEF) tank (if equipped)",
+    "inspection_focus": "check fluid level, debris buildup",
+    "prompt": "CAT wheel loader walkaround: Inspect DEF tank (if equipped) for fluid level, debris buildup. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"DEF tank\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Inspect for fluid level and debris buildup.\"\n}",
+      "_stats": {
+        "tokens": 17,
+        "duration": 3.6,
+        "tokens_per_sec": 4.7
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "DEF tank",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Inspect for fluid level and debris buildup."
+    }
+  },
+  {
+    "id": "overall_machine",
+    "section": "from_ground",
+    "checklist_item": "Overall machine",
+    "inspection_focus": "check loose or missing nuts/bolts, loose guards, cleanliness",
+    "prompt": "CAT wheel loader walkaround: Inspect overall machine for loose/missing nuts/bolts, loose guards, cleanliness. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"Wheel loader body\",\n  \"status\": \"PASS\",\n  \"confidence\": \"High\",\n  \"required_comment\": \"Ensure all nuts, bolts, and guards are properly secured.\"\n}",
+      "_stats": {
+        "tokens": 20,
+        "duration": 3.85,
+        "tokens_per_sec": 5.2
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "Wheel loader body",
+      "status": "PASS",
+      "confidence": "High",
+      "required_comment": "Ensure all nuts, bolts, and guards are properly secured."
+    }
+  },
+  {
+    "id": "engine_oil",
+    "section": "engine_compartment",
+    "checklist_item": "Engine oil",
+    "inspection_focus": "check fluid level",
+    "prompt": "CAT wheel loader walkaround: Inspect engine oil fluid level. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"engine oil\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"No visible signs of oil leakage or contamination.\"\n}",
+      "_stats": {
+        "tokens": 18,
+        "duration": 3.59,
+        "tokens_per_sec": 5.0
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "engine oil",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "No visible signs of oil leakage or contamination."
+    }
+  },
+  {
+    "id": "engine_coolant",
+    "section": "engine_compartment",
+    "checklist_item": "Engine coolant",
+    "inspection_focus": "check fluid level",
+    "prompt": "CAT wheel loader walkaround: Inspect engine coolant fluid level. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"Engine coolant fluid level\",\n  \"status\": \"MONITOR\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"The coolant level appears to be within the normal operating range.\"\n}",
+      "_stats": {
+        "tokens": 23,
+        "duration": 4.26,
+        "tokens_per_sec": 5.4
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "Engine coolant fluid level",
+      "status": "MONITOR",
+      "confidence": "high",
+      "required_comment": "The coolant level appears to be within the normal operating range."
+    }
+  },
+  {
+    "id": "radiator",
+    "section": "engine_compartment",
+    "checklist_item": "Radiator",
+    "inspection_focus": "check fin blockage, leaks",
+    "prompt": "CAT wheel loader walkaround: Inspect radiator for fin blockage, leaks. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"radiator\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Inspect radiator for fin blockage, leaks.\"\n}",
+      "_stats": {
+        "tokens": 15,
+        "duration": 4.46,
+        "tokens_per_sec": 3.4
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "radiator",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Inspect radiator for fin blockage, leaks."
+    }
+  },
+  {
+    "id": "all_hoses_and_lines",
+    "section": "engine_compartment",
+    "checklist_item": "All hoses and lines",
+    "inspection_focus": "check cracks, wear spots, leaks",
+    "prompt": "CAT wheel loader walkaround: Inspect all hoses and lines for cracks, wear spots, leaks. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"hoses and lines\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Inspect all hoses and lines for cracks, wear spots, leaks, and ensure secure connections.\"\n}",
+      "_stats": {
+        "tokens": 25,
+        "duration": 4.83,
+        "tokens_per_sec": 5.2
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "hoses and lines",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Inspect all hoses and lines for cracks, wear spots, leaks, and ensure secure connections."
+    }
+  },
+  {
+    "id": "fuel_filters_water_separator",
+    "section": "engine_compartment",
+    "checklist_item": "Fuel filters / water separator",
+    "inspection_focus": "check leaks; drain water (if equipped)",
+    "prompt": "CAT wheel loader walkaround: Inspect fuel filters/water separator for leaks; drain water if equipped. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"fuel filters/water separator\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Inspect for leaks and ensure proper drainage.\"\n}",
+      "_stats": {
+        "tokens": 18,
+        "duration": 4.49,
+        "tokens_per_sec": 4.0
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "fuel filters/water separator",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Inspect for leaks and ensure proper drainage."
+    }
+  },
+  {
+    "id": "all_belts",
+    "section": "engine_compartment",
+    "checklist_item": "All belts",
+    "inspection_focus": "check tension, wear, cracks",
+    "prompt": "CAT wheel loader walkaround: Inspect all belts for tension, wear, cracks. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"Belts\",\n  \"status\": \"MONITOR\",\n  \"confidence\": \"PASS\",\n  \"required_comment\": \"Inspect all belts for tension, wear, cracks.\"\n}",
+      "_stats": {
+        "tokens": 16,
+        "duration": 4.59,
+        "tokens_per_sec": 3.5
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "Belts",
+      "status": "MONITOR",
+      "confidence": "PASS",
+      "required_comment": "Inspect all belts for tension, wear, cracks."
+    }
+  },
+  {
+    "id": "air_filter",
+    "section": "engine_compartment",
+    "checklist_item": "Air filter",
+    "inspection_focus": "check restriction indicator",
+    "prompt": "CAT wheel loader walkaround: Inspect air filter restriction indicator. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"air filter restriction indicator\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"This component appears to be functioning correctly.\"\n}",
+      "_stats": {
+        "tokens": 19,
+        "duration": 4.33,
+        "tokens_per_sec": 4.4
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "air filter restriction indicator",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "This component appears to be functioning correctly."
+    }
+  },
+  {
+    "id": "overall_engine_compartment",
+    "section": "engine_compartment",
+    "checklist_item": "Overall engine compartment",
+    "inspection_focus": "check trash/dirt buildup, leaks",
+    "prompt": "CAT wheel loader walkaround: Inspect overall engine compartment for trash/dirt buildup, leaks. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"Engine compartment\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"No visible trash/dirt buildup or leaks.\"\n}",
+      "_stats": {
+        "tokens": 16,
+        "duration": 4.42,
+        "tokens_per_sec": 3.6
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "Engine compartment",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "No visible trash/dirt buildup or leaks."
+    }
+  },
+  {
+    "id": "handholds",
+    "section": "outside_cab",
+    "checklist_item": "Handholds",
+    "inspection_focus": "check condition, cleanliness",
+    "prompt": "CAT wheel loader walkaround: Inspect handholds for condition and cleanliness. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"handholds\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Handholds are clean and well-maintained.\"\n}",
+      "_stats": {
+        "tokens": 14,
+        "duration": 4.28,
+        "tokens_per_sec": 3.3
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "handholds",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Handholds are clean and well-maintained."
+    }
+  },
+  {
+    "id": "rops",
+    "section": "outside_cab",
+    "checklist_item": "ROPS",
+    "inspection_focus": "check damage, loose mounting bolts",
+    "prompt": "CAT wheel loader walkaround: Inspect ROPS for damage, loose mounting bolts. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"ROPS\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Inspect for damage and loose mounting bolts.\"\n}",
+      "_stats": {
+        "tokens": 16,
+        "duration": 4.34,
+        "tokens_per_sec": 3.7
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "ROPS",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Inspect for damage and loose mounting bolts."
+    }
+  },
+  {
+    "id": "fire_extinguisher",
+    "section": "outside_cab",
+    "checklist_item": "Fire extinguisher",
+    "inspection_focus": "check charge, damage",
+    "prompt": "CAT wheel loader walkaround: Inspect fire extinguisher for charge and damage. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"fire extinguisher\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Confirm extinguisher charge and visually inspect for damage.\"\n}",
+      "_stats": {
+        "tokens": 18,
+        "duration": 4.12,
+        "tokens_per_sec": 4.4
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "fire extinguisher",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Confirm extinguisher charge and visually inspect for damage."
+    }
+  },
+  {
+    "id": "windshield_windows",
+    "section": "outside_cab",
+    "checklist_item": "Windshield, windows",
+    "inspection_focus": "check broken glass, cleanliness",
+    "prompt": "CAT wheel loader walkaround: Inspect windshield and windows for broken glass, cleanliness. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"windshield\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"The windshield appears to be clean and in good condition.\"\n}",
+      "_stats": {
+        "tokens": 19,
+        "duration": 3.85,
+        "tokens_per_sec": 4.9
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "windshield",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "The windshield appears to be clean and in good condition."
+    }
+  },
+  {
+    "id": "windshield_wipers_washers",
+    "section": "outside_cab",
+    "checklist_item": "Windshield wipers / washers",
+    "inspection_focus": "check wear, damage, fluid level",
+    "prompt": "CAT wheel loader walkaround: Inspect windshield wipers/washers for wear, damage, fluid level. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"windshield wipers/washers\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Confirm proper fluid level and condition.\"\n}",
+      "_stats": {
+        "tokens": 16,
+        "duration": 4.11,
+        "tokens_per_sec": 3.9
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "windshield wipers/washers",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Confirm proper fluid level and condition."
+    }
+  },
+  {
+    "id": "all_lines_and_hoses",
+    "section": "outside_cab",
+    "checklist_item": "All lines and hoses",
+    "inspection_focus": "check cracks, wear spots, leaks",
+    "prompt": "CAT wheel loader walkaround: Inspect all lines and hoses for cracks, wear spots, leaks. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"lines and hoses\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Inspect all lines and hoses for cracks, wear spots, leaks, and ensure proper tension.\"\n}",
+      "_stats": {
+        "tokens": 25,
+        "duration": 4.45,
+        "tokens_per_sec": 5.6
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "lines and hoses",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Inspect all lines and hoses for cracks, wear spots, leaks, and ensure proper tension."
+    }
+  },
+  {
+    "id": "doors",
+    "section": "outside_cab",
+    "checklist_item": "Doors",
+    "inspection_focus": "verify open properly; check broken glass",
+    "prompt": "CAT wheel loader walkaround: Inspect doors\u2014verify they open properly; check for broken glass. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"Doors\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"Inspect doors for proper opening and check for broken glass.\"\n}",
+      "_stats": {
+        "tokens": 19,
+        "duration": 4.09,
+        "tokens_per_sec": 4.6
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "Doors",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "Inspect doors for proper opening and check for broken glass."
+    }
+  },
+  {
+    "id": "seat",
+    "section": "inside_cab",
+    "checklist_item": "Seat",
+    "inspection_focus": "verify adjustment (height/weight) and pedal reach",
+    "prompt": "CAT wheel loader walkaround: Inspect seat\u2014verify adjustment (height/weight) and pedal reach. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"seat\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"The seat appears adjustable and at a reasonable height for the operator.\"\n}",
+      "_stats": {
+        "tokens": 21,
+        "duration": 4.08,
+        "tokens_per_sec": 5.2
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "seat",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "The seat appears adjustable and at a reasonable height for the operator."
+    }
+  },
+  {
+    "id": "seat_belt_and_mounting",
+    "section": "inside_cab",
+    "checklist_item": "Seat belt and mounting",
+    "inspection_focus": "check damage, wear, adjustment, age, installation date",
+    "prompt": "CAT wheel loader walkaround: Inspect seat belt and mounting for damage, wear, adjustment, age. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"Seat belt and mounting\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"The seat belt and mounting show no visible signs of damage, wear, or adjustment, indicating they are in good working condition.\"\n}",
+      "_stats": {
+        "tokens": 33,
+        "duration": 4.66,
+        "tokens_per_sec": 7.1
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "Seat belt and mounting",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "The seat belt and mounting show no visible signs of damage, wear, or adjustment, indicating they are in good working condition."
+    }
+  },
+  {
+    "id": "horn_backup_alarm_lights",
+    "section": "inside_cab",
+    "checklist_item": "Horn, backup alarm, lights",
+    "inspection_focus": "verify proper function",
+    "prompt": "CAT wheel loader walkaround: Inspect horn, backup alarm, lights\u2014verify proper function. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"Horn\",\n  \"status\": \"PASS\",\n  \"confidence\": \"High\",\n  \"required_comment\": \"This component is functioning correctly.\"\n}",
+      "_stats": {
+        "tokens": 14,
+        "duration": 3.85,
+        "tokens_per_sec": 3.6
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "Horn",
+      "status": "PASS",
+      "confidence": "High",
+      "required_comment": "This component is functioning correctly."
+    }
+  },
+  {
+    "id": "mirrors",
+    "section": "inside_cab",
+    "checklist_item": "Mirrors",
+    "inspection_focus": "check damage; adjust for best visibility",
+    "prompt": "CAT wheel loader walkaround: Inspect mirrors for damage; adjust for best visibility. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"Wheel loader\",\n  \"status\": \"PASS\",\n  \"confidence\": \"High\",\n  \"required_comment\": \"Inspect mirrors for damage; adjust for best visibility.\"\n}",
+      "_stats": {
+        "tokens": 18,
+        "duration": 4.09,
+        "tokens_per_sec": 4.4
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "Wheel loader",
+      "status": "PASS",
+      "confidence": "High",
+      "required_comment": "Inspect mirrors for damage; adjust for best visibility."
+    }
+  },
+  {
+    "id": "cab_air_filter",
+    "section": "inside_cab",
+    "checklist_item": "Cab air filter",
+    "inspection_focus": "check dirt, dust",
+    "prompt": "CAT wheel loader walkaround: Inspect cab air filter for dirt, dust. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"air filter\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"The air filter appears to be clean and free of visible dirt or dust.\"\n}",
+      "_stats": {
+        "tokens": 24,
+        "duration": 3.84,
+        "tokens_per_sec": 6.2
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "air filter",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "The air filter appears to be clean and free of visible dirt or dust."
+    }
+  },
+  {
+    "id": "gauges_indicators_switches_controls",
+    "section": "inside_cab",
+    "checklist_item": "Gauges, indicators, switches, controls",
+    "inspection_focus": "check damage, function",
+    "prompt": "CAT wheel loader walkaround: Inspect gauges, indicators, switches, controls for damage and function. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"Wheel Loader\",\n  \"status\": \"PASS\",\n  \"confidence\": \"High\",\n  \"required_comment\": \"No visible damage or malfunction.\"\n}",
+      "_stats": {
+        "tokens": 15,
+        "duration": 3.78,
+        "tokens_per_sec": 4.0
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "Wheel Loader",
+      "status": "PASS",
+      "confidence": "High",
+      "required_comment": "No visible damage or malfunction."
+    }
+  },
+  {
+    "id": "overall_cab_interior",
+    "section": "inside_cab",
+    "checklist_item": "Overall cab interior",
+    "inspection_focus": "check cleanliness",
+    "prompt": "CAT wheel loader walkaround: Inspect overall cab interior for cleanliness. Return JSON: component, status (PASS/MONITOR/FAIL), confidence, required_comment (one sentence, even for PASS).",
+    "raw_response": {
+      "answer": "{\n  \"component\": \"cab interior\",\n  \"status\": \"PASS\",\n  \"confidence\": \"high\",\n  \"required_comment\": \"No visible dirt or debris.\"\n}",
+      "_stats": {
+        "tokens": 15,
+        "duration": 3.89,
+        "tokens_per_sec": 3.9
+      }
+    },
+    "ok": true,
+    "model_assessment": {
+      "component": "cab interior",
+      "status": "PASS",
+      "confidence": "high",
+      "required_comment": "No visible dirt or debris."
+    }
+  }
+]

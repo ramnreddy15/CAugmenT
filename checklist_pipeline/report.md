@@ -1,0 +1,48 @@
+# Wheel Loader Checklist Run Report
+
+- Total prompts: 39
+- PASS: 36
+- MONITOR: 2
+- FAIL: 0
+- Errors: 1
+
+## Item Results
+- `tires_wheels_stem_caps_lug_nuts`: UNKNOWN | n/a | No visible issues detected.
+- `bucket_cutting_edge_moldboard`: PASS | bucket cutting edge and moldboard | The bucket cutting edge and moldboard show no visible excessive wear or damage.
+- `bucket_lift_tilt_cylinders_lines_hoses`: PASS | bucket | The bucket appears to be in good condition, with no visible damage or leaks.
+- `loader_frame_arms`: PASS | frame and arms | Confirm loader frame and arms show no excessive wear or damage.
+- `underneath_machine`: PASS | Undercarriage | Inspect underneath machine for leaks or damage.
+- `differentials_brakes_transmission`: PASS | differentials | No visible leaks detected.
+- `steps_and_handholds`: PASS | steps and handholds | Inspect steps and handholds for condition and cleanliness.
+- `fuel_tank`: PASS | fuel tank | Inspect fuel tank for fuel level, damage, leaks.
+- `differential_final_drive_oil`: PASS | Differential | Confirm differential operation and final drive oil level.
+- `front_rear_axle`: PASS | axle | Inspect front and rear axle for leaks, damage, wear.
+- `hydraulic_tank`: PASS | hydraulic tank | The hydraulic tank appears to be in good condition with no visible leaks or damage.
+- `transfer_drive_hydrostatic_oil`: PASS | transfer drive | The transfer drive oil level appears to be within the normal operating range.
+- `transmission_oil`: PASS | Transmission oil level | No comment required.
+- `lights_front_rear`: PASS | Headlights | Confirm headlight functionality and replace if damaged.
+- `battery_compartment`: PASS | battery compartment | The battery compartment appears clean, with no visible signs of damage or corrosion.
+- `def_tank`: PASS | DEF tank | Inspect for fluid level and debris buildup.
+- `overall_machine`: PASS | Wheel loader body | Ensure all nuts, bolts, and guards are properly secured.
+- `engine_oil`: PASS | engine oil | No visible signs of oil leakage or contamination.
+- `engine_coolant`: MONITOR | Engine coolant fluid level | The coolant level appears to be within the normal operating range.
+- `radiator`: PASS | radiator | Inspect radiator for fin blockage, leaks.
+- `all_hoses_and_lines`: PASS | hoses and lines | Inspect all hoses and lines for cracks, wear spots, leaks, and ensure secure connections.
+- `fuel_filters_water_separator`: PASS | fuel filters/water separator | Inspect for leaks and ensure proper drainage.
+- `all_belts`: MONITOR | Belts | Inspect all belts for tension, wear, cracks.
+- `air_filter`: PASS | air filter restriction indicator | This component appears to be functioning correctly.
+- `overall_engine_compartment`: PASS | Engine compartment | No visible trash/dirt buildup or leaks.
+- `handholds`: PASS | handholds | Handholds are clean and well-maintained.
+- `rops`: PASS | ROPS | Inspect for damage and loose mounting bolts.
+- `fire_extinguisher`: PASS | fire extinguisher | Confirm extinguisher charge and visually inspect for damage.
+- `windshield_windows`: PASS | windshield | The windshield appears to be clean and in good condition.
+- `windshield_wipers_washers`: PASS | windshield wipers/washers | Confirm proper fluid level and condition.
+- `all_lines_and_hoses`: PASS | lines and hoses | Inspect all lines and hoses for cracks, wear spots, leaks, and ensure proper tension.
+- `doors`: PASS | Doors | Inspect doors for proper opening and check for broken glass.
+- `seat`: PASS | seat | The seat appears adjustable and at a reasonable height for the operator.
+- `seat_belt_and_mounting`: PASS | Seat belt and mounting | The seat belt and mounting show no visible signs of damage, wear, or adjustment, indicating they are in good working condition.
+- `horn_backup_alarm_lights`: PASS | Horn | This component is functioning correctly.
+- `mirrors`: PASS | Wheel loader | Inspect mirrors for damage; adjust for best visibility.
+- `cab_air_filter`: PASS | air filter | The air filter appears to be clean and free of visible dirt or dust.
+- `gauges_indicators_switches_controls`: PASS | Wheel Loader | No visible damage or malfunction.
+- `overall_cab_interior`: PASS | cab interior | No visible dirt or debris.
