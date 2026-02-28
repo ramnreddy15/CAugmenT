@@ -1,9 +1,0 @@
-# Place Inter font files here:
-# - Inter-Regular.ttf
-# - Inter-Medium.ttf
-# - Inter-SemiBold.ttf
-# - Inter-Bold.ttf
-# 
-# Download from: https://github.com/rsms/inter/releases
-# Or run: ./scripts/download-fonts.sh (macOS/Linux)
-# Or run: .\scripts\download-fonts.ps1 (Windows PowerShell)
