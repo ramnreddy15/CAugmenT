@@ -27,7 +27,7 @@
 
 ## What is CAugmenT?
 
-> CAugmenT is a working, deployable mobile application that **sees** what the camera sees, **hears** what the operator says, and **listens** to the engine. It converts these signals into compliant Cat Inspect reports, proactive replacement part recommendations, and direct aftermarket ordering actions.
+> Ensuring machine uptime by providing an operator-first solution that uses multimodal AI to close the loop between the operator, the technician, and the CAT parts warehouse.
 
 ---
 
