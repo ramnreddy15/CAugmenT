@@ -1,0 +1,8 @@
+node_modules/
+.expo/
+dist/
+faster-whisper/
+whisper.cpp/
+*.aux
+*.log
+*.out

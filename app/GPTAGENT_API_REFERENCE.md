@@ -2,21 +2,13 @@
 
 All endpoints are served by `gptagent.py`.
 
-- Default host/port: `0.0.0.0:8081` (configurable via CLI flags)
+- Default bind: `0.0.0.0:8081` (configurable via CLI flags)
 - Content-Type: `application/json`
-- Primary method: `PUT` (except health check)
+- Primary method: PUT (except health check)
 
-## Endpoints
+## Error Responses
 
-1. `GET /health` - server liveness check
-2. `PUT /generate_checklist` - create/reuse part-specific checklist prompt
-3. `PUT /get_checklist` - alias of `/generate_checklist`
-4. `PUT /image` - evaluate one image against checklist and update persistent state
-5. `PUT /part-pick` - identify closest catalog part from an image
-6. `PUT /engine` - run local engine-audio novelty inference (WAV only)
-7. `PUT /final-checklist` - return final persistent checklist and generate filled PDF
-
-## Common Error Response
+All endpoints return errors in the following format:
 
 ```json
 {
@@ -25,53 +17,44 @@ All endpoints are served by `gptagent.py`.
 }
 ```
 
-Notes:
-- `400`: invalid input/body
-- `404`: route not found
-- `502`: upstream model request error
-- `504`: subprocess timeout
-- `500`: internal server error
+Status codes: 400 (invalid input), 404 (route not found), 500 (internal error), 502 (upstream model error), 504 (subprocess timeout).
 
 ---
 
-## 1) GET /health
+## GET /health
 
-Brief description: simple health check.
+Server liveness check.
 
-Response schema:
+**Response:**
 
 ```json
-{
-  "ok": true
-}
+{ "ok": true }
 ```
 
 ---
 
-## 2) PUT /generate_checklist (and /get_checklist)
+## PUT /generate_checklist
 
-Brief description: finds manual PDF under `checklists/<part>/`, extracts checklist items, and creates (or reuses) `generated_checklist_prompt.md`.
+Locates the equipment PDF manual under `checklists/<part>/`, extracts checklist items, and generates (or reuses) a tailored LLM evaluation prompt at `generated_checklist_prompt.md`.
 
-### Request JSON
+**Required parameters:**
 
-```json
-{
-  "part": "hydraulic_excavator",
-  "manual_hint": "GC",
-  "force_regenerate": false,
-  "openai_api_key": "sk-...",
-  "openai_base_url": "https://api.openai.com/v1",
-  "openai_small_model": "gpt-4o-mini",
-  "small_model": "gpt-4o-mini",
-  "max_retries": 3,
-  "min_prompt_item_mentions": 12
-}
-```
+| Field | Type | Description |
+|---|---|---|
+| `part` | string | Machine part identifier (e.g., `hydraulic_excavator`) |
 
-Required:
-- `part` (string)
+**Optional parameters:**
 
-### Response schema
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `manual_hint` | string | -- | Hint to select the correct manual PDF |
+| `force_regenerate` | boolean | false | Force regeneration even if a cached prompt exists |
+| `openai_api_key` | string | -- | OpenAI API key |
+| `openai_small_model` | string | `gpt-4o-mini` | Model used for checklist extraction |
+| `max_retries` | integer | 3 | Maximum LLM call retries |
+| `min_prompt_item_mentions` | integer | 12 | Minimum checklist item references required in prompt |
+
+**Response:**
 
 ```json
 {
@@ -99,80 +82,56 @@ Required:
 }
 ```
 
-Notes:
-- If a prompt already exists and `force_regenerate=false`, `created=false` and generation is skipped.
+If a prompt already exists and `force_regenerate` is false, `created` is false and generation is skipped.
 
 ---
 
-## 3) PUT /image
+## PUT /image
 
-Brief description: runs image inspection with OpenAI vision, merges output into persistent checklist state, appends inspector notes, and returns adjudication + checklist fillout.
+Evaluates a single frame against the checklist using GPT-4o Vision, merges the result into persistent checklist state, and returns the adjudication with checklist fillout.
 
-### Request JSON
+**Required parameters:**
 
-```json
-{
-  "part": "hydraulic_excavator",
-  "image_path": "/abs/path/image.jpg",
-  "image_base64": "base64_or_data_url",
-  "image_data_url": "data:image/jpeg;base64,...",
+| Field | Type | Description |
+|---|---|---|
+| `part` | string | Machine part identifier |
+| image input | string | One of: `image_path`, `image_base64`, or `image_data_url` |
 
-  "audio_path": "/abs/path/audio.wav",
-  "audio_m4a_path": "/abs/path/audio.m4a",
-  "audio_base64": "base64_or_data_url",
-  "audio_m4a_base64": "base64_or_data_url",
-  "audio_data_url": "data:audio/m4a;base64,...",
-  "transcript": "optional direct transcript",
+**Optional parameters:**
 
-  "openai_api_key": "sk-...",
-  "openai_base_url": "https://api.openai.com/v1",
-  "openai_model": "gpt-4o",
-  "image_detail": "auto",
-  "model_image_max_side": 640,
-  "model_image_jpeg_quality": 70,
-  "max_retries": 3,
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `audio_path` | string | -- | Path to audio file for transcription |
+| `audio_m4a_path` | string | -- | Path to M4A audio file |
+| `audio_base64` | string | -- | Base64-encoded audio |
+| `audio_data_url` | string | -- | Data URL encoded audio |
+| `transcript` | string | -- | Pre-computed transcript (skips transcription) |
+| `openai_model` | string | `gpt-4o` | Vision model for adjudication |
+| `image_detail` | string | `auto` | OpenAI image detail level |
+| `model_image_max_side` | integer | 640 | Max image dimension before compression |
+| `model_image_jpeg_quality` | integer | 70 | JPEG quality for compressed image |
+| `strict_mode` | boolean | true | Enforce strict scoring thresholds |
+| `pass_confidence_threshold` | float | 0.6 | Minimum confidence to accept a PASS |
+| `expert_enabled` | boolean | true | Enable CNN expert hint |
+| `expert_model_path` | string | -- | Path to CNN model weights |
+| `expert_threshold` | float | 0.5 | CNN binary classification threshold |
+| `transcribe_mode` | string | `fast-whisper` | Transcription backend |
+| `whisper_model` | string | `base` | Whisper model size |
+| `whisper_device` | string | `auto` | Compute device (`auto`, `cpu`, `cuda`) |
+| `whisper_compute_type` | string | `int8` | CTranslate2 compute type |
 
-  "strict_mode": true,
-  "pass_confidence_threshold": 0.6,
-
-  "expert_enabled": true,
-  "expert_module": "expert",
-  "expert_model_path": "/abs/path/tiny_pass_fail_cnn.pth",
-  "expert_threshold": 0.5,
-  "expert_min_confidence_for_prompt": 0.6,
-
-  "transcribe_mode": "fast-whisper",
-  "whisper_model": "base",
-  "whisper_device": "auto",
-  "whisper_compute_type": "int8",
-  "whisper_beam_size": 5,
-  "whisper_best_of": 5,
-  "whisper_language": "en",
-  "whisper_vad_filter": true,
-  "whisper_temperature": 0.0,
-  "transcribe_command": "my_transcriber {audio_path}",
-
-  "write_raw_payload_to_prompt_md": false,
-  "prompt_log_path": "/abs/path/gpt_prompt.log"
-}
-```
-
-Required:
-- `part` (string)
-- One image input: `image_path` or `image_base64` or `image_data_url`
-
-### Response schema
+**Response:**
 
 ```json
 {
-  "status": "PASS|FAIL|UNKNOWN",
+  "status": "PASS | FAIL | UNKNOWN",
   "score": 0,
   "checklist_code": "string",
   "checklist_item": "string",
   "checklist_definition": "string",
   "confidence": 0.0,
   "reason": "string",
-  "inspector_directions": "string",
+  "inspector_directions": "string or null",
   "audio_transcript": "string or null",
   "detailed_description": "string",
   "hints": {
@@ -180,7 +139,7 @@ Required:
       "enabled": true,
       "error": "string or null",
       "threshold": 0.5,
-      "hint_status": "PASS|FAIL|UNKNOWN",
+      "hint_status": "PASS | FAIL | UNKNOWN",
       "prob_pass": 0.0,
       "hint_confidence": 0.0
     }
@@ -191,119 +150,47 @@ Required:
       "checklist_item": "string",
       "checklist_definition": "string",
       "observed_evidence": "string",
-      "status": "PASS|FAIL|UNKNOWN",
+      "status": "PASS | FAIL | UNKNOWN",
       "score": 0,
       "confidence": 0.0,
       "reason": "string",
       "recommended_action": "string"
     }
   ],
-  "metadata": {
-    "part": "string",
-    "prompt_path": "string",
-    "source_manual": "string",
-    "checklist_items_extracted": 0,
-    "prompt_cache_hit": false,
-    "checklist_pdf_cache_hit": false,
-    "checklist_loaded_from_state_items": false,
-    "transcript_source": "provided|fast-whisper|command|command-fallback|null",
-    "last_audio_path": "string or null",
-    "audio_dump_error": "string or null",
-    "request_dump_path": "string or null",
-    "request_dump_error": "string or null",
-    "openai_model": "string",
-    "openai_base_url": "string",
-    "image_detail": "string",
-    "last_frame_jpg_path": "string",
-    "model_image_resize": {
-      "enabled": true,
-      "max_side": 640,
-      "jpeg_quality": 70,
-      "applied": true
-    },
-    "original_image_data_url_len": 0,
-    "model_image_data_url_len": 0,
-    "persistent_checklist_path": "string",
-    "persistent_checklist_summary": {
-      "total_items": 0,
-      "pass_count": 0,
-      "fail_count": 0,
-      "unknown_count": 0,
-      "updated_items": 0,
-      "pending_items": 0
-    },
-    "persistent_checklist_merge": {
-      "updated_existing_items": 0,
-      "appended_new_items": 0
-    },
-    "inspector_note_added": true,
-    "inspector_notes_count": 0,
-    "prompt_log_path": "string",
-    "max_retries": 3,
-    "expert_enabled": true,
-    "expert_module": "string",
-    "expert_model_path": "string",
-    "expert_threshold": 0.5,
-    "expert_min_confidence_for_prompt": 0.6,
-    "expert_hint_used_in_prompt": true,
-    "strict_mode": true,
-    "pass_confidence_threshold": 0.6,
-    "write_raw_payload_to_prompt_md": false,
-    "timings_ms": {
-      "total_ms": 0
-    },
-    "elapsed_ms": 0
-  },
   "inspector_note": {
     "timestamp_utc": "string",
     "source": "string",
     "note": "string",
     "image_path": "string"
-  }
+  },
+  "metadata": { ... }
 }
 ```
 
 ---
 
-## 4) PUT /part-pick
+## PUT /part-pick
 
-Brief description: creates image-derived physical profile and chooses top matching catalog entries from `cat_parts_all.jsonl` using an LLM full-catalog selector.
+Generates an image-derived physical profile and selects the top matching catalog entries from `cat_parts_all.jsonl` using an LLM full-catalog selector.
 
-### Request JSON
+**Required parameters:**
 
-```json
-{
-  "image_path": "/abs/path/part.jpg",
-  "image_base64": "base64_or_data_url",
-  "image_data_url": "data:image/jpeg;base64,...",
+| Field | Type | Description |
+|---|---|---|
+| image input | string | One of: `image_path`, `image_base64`, or `image_data_url` |
 
-  "openai_api_key": "sk-...",
-  "openai_base_url": "https://api.openai.com/v1",
-  "openai_small_model": "gpt-4o-mini",
-  "small_model": "gpt-4o-mini",
-  "image_detail": "auto",
-  "model_image_max_side": 640,
-  "model_image_jpeg_quality": 70,
-  "max_retries": 3,
+**Optional parameters:**
 
-  "catalog_jsonl_path": "/abs/path/cat_parts_all.jsonl",
-  "catalog_characteristics_path": "/abs/path/cat_parts_characteristics.jsonl",
-  "catalog_vectorstore_path": "/abs/path/.vectorstore/cat_parts_store.json",
-  "catalog_candidate_limit": 240,
-  "catalog_top_k": 3,
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `openai_small_model` | string | `gpt-4o-mini` | Model for physical profiling |
+| `catalog_candidate_limit` | integer | 240 | Maximum vector retrieval candidates |
+| `catalog_top_k` | integer | 3 | Number of top matches to return |
+| `catalog_llm_pick_enabled` | boolean | true | Enable LLM ranking pass |
+| `catalog_llm_pick_full_catalog` | boolean | true | Use full catalog for LLM selection |
+| `part_hint` | string | -- | Optional textual hint to guide matching |
 
-  "catalog_llm_pick_enabled": true,
-  "catalog_llm_pick_model": "gpt-4o-mini",
-  "catalog_llm_pick_full_catalog": true,
-  "catalog_fallback_vector_pool_size": 25,
-  "part_hint": "optional textual hint"
-}
-```
-
-Required:
-- One image input: `image_path` or `image_base64` or `image_data_url`
-
-### Response schema
+**Response:**
 
 ```json
 {
@@ -325,8 +212,6 @@ Required:
     "short_desc": "string",
     "characteristics": "string"
   },
-  "closest_part_name": "string",
-  "closest_part_url": "string",
   "matches": [
     {
       "part_number": "string",
@@ -338,100 +223,47 @@ Required:
       "similarity": 0.0
     }
   ],
-  "metadata": {
-    "openai_base_url": "string",
-    "openai_small_model": "string",
-    "image_detail": "string",
-    "catalog_jsonl_path": "string",
-    "catalog_characteristics_path": "string or null",
-    "catalog_vectorstore_path": "string",
-    "catalog_candidate_limit": 240,
-    "catalog_top_k": 3,
-    "catalog_doc_count": 0,
-    "catalog_characteristics_used_count": 0,
-    "catalog_characteristics_source_path": "string or null",
-    "catalog_vectorstore_cache_hit_memory": false,
-    "catalog_vectorstore_cache_hit_disk": false,
-    "catalog_vectorstore_rebuilt": false,
-    "catalog_llm_pick_enabled": true,
-    "catalog_llm_pick_model": "string",
-    "catalog_llm_pick_strategy": "full_catalog_select",
-    "catalog_llm_pick_pool_size": 25,
-    "catalog_llm_pick_full_catalog": true,
-    "catalog_llm_pick_candidate_count": 0,
-    "catalog_llm_pick_used": true,
-    "catalog_llm_pick_selected_indices": [1, 2, 3],
-    "catalog_llm_pick_selected_index": 1,
-    "catalog_llm_pick_confidence": 0.0,
-    "catalog_llm_pick_reason": "string or null",
-    "catalog_llm_pick_error": "string or null",
-    "catalog_fallback_used": false,
-    "catalog_fallback_vector_pool_size": 25,
-    "catalog_fallback_vector_candidates": 0,
-    "profile_error": "string or null",
-    "model_image_resize": {
-      "enabled": true,
-      "max_side": 640,
-      "jpeg_quality": 70,
-      "applied": true
-    },
-    "original_image_data_url_len": 0,
-    "model_image_data_url_len": 0,
-    "matches_count": 0,
-    "timings_ms": {
-      "total_ms": 0
-    },
-    "elapsed_ms": 0
-  }
+  "metadata": { ... }
 }
 ```
 
 ---
 
-## 5) PUT /engine
+## PUT /engine
 
-Brief description: runs local CLAP embedding + baseline novelty scoring on a WAV engine recording using `engine_inference.py` and returns anomaly-style inference details.
+Runs CLAP embedding extraction and baseline novelty scoring on a WAV engine recording.
 
-### Request JSON
+**Required parameters:**
 
-```json
-{
-  "audio_path": "/abs/path/engine.wav",
-  "audio_wav_path": "/abs/path/engine.wav",
-  "audio_base64": "base64_or_data_url_for_wav",
-  "audio_wav_base64": "base64_or_data_url_for_wav",
-  "audio_data_url": "data:audio/wav;base64,...",
+| Field | Type | Description |
+|---|---|---|
+| WAV audio input | string | One of: `audio_path`, `audio_wav_path`, `audio_base64`, `audio_wav_base64`, or `audio_data_url` |
 
-  "baseline_path": "/Users/neil/Development/eaglezero/baseline_3066t.npz",
-  "engine_device": "auto",
-  "engine_sr": 0,
-  "engine_win_s": 0.0,
-  "engine_hop_s": 0.0,
-  "engine_whole_clip": false,
-  "engine_top_windows": 3,
-  "engine_thresh": 0.0,
-  "engine_with_prompts": true,
-  "engine_topk": 5,
-  "engine_prompts_file": "/abs/path/prompts.txt",
-  "engine_prompts": ["diesel engine idling smoothly", "deep metallic knocking sound from engine"],
-  "engine_include_all_windows": false
-}
-```
+The endpoint validates the RIFF/WAVE header and rejects non-WAV input.
 
-Required:
-- WAV audio via one of:
-  - `audio_path` / `audio_wav_path`
-  - `audio_base64` / `audio_wav_base64`
-  - `audio_data_url`
+**Optional parameters:**
 
-### Response schema
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `baseline_path` | string | -- | Path to baseline acoustic tensor (.npz) |
+| `engine_device` | string | `auto` | Compute device |
+| `engine_win_s` | float | 4.0 | Window duration in seconds |
+| `engine_hop_s` | float | 2.0 | Hop duration in seconds |
+| `engine_whole_clip` | boolean | false | Analyze entire clip as single window |
+| `engine_top_windows` | integer | 3 | Number of top anomalous windows to return |
+| `engine_thresh` | float | -- | Novelty score threshold |
+| `engine_with_prompts` | boolean | true | Include CLAP text prompt descriptions |
+| `engine_topk` | integer | 5 | Top-k prompt descriptions per window |
+| `engine_include_all_windows` | boolean | false | Include all windows in response |
+
+**Response:**
 
 ```json
 {
   "engine_inference": {
     "audio_path": "string",
     "baseline_path": "string",
-    "device": "cpu|cuda",
+    "device": "cpu | cuda",
     "duration_s": 0.0,
     "sample_rate_hz": 48000,
     "windowing": {
@@ -459,10 +291,7 @@ Required:
       }
     ],
     "whole_clip_descriptions": [
-      {
-        "label": "string",
-        "similarity": 0.0
-      }
+      { "label": "string", "similarity": 0.0 }
     ],
     "top_window_descriptions": [
       {
@@ -471,68 +300,39 @@ Required:
         "end_s": 4.0,
         "score": 0.0,
         "descriptions": [
-          {
-            "label": "string",
-            "similarity": 0.0
-          }
+          { "label": "string", "similarity": 0.0 }
         ]
-      }
-    ],
-    "prompts_used_count": 0,
-    "all_windows": [
-      {
-        "window_index": 0,
-        "start_s": 0.0,
-        "end_s": 4.0,
-        "score": 0.0,
-        "cluster": 0
       }
     ]
   },
-  "metadata": {
-    "endpoint": "/engine",
-    "audio_source": "path|audio_data_url|audio_wav_base64|audio_base64|null",
-    "baseline_path": "string",
-    "engine_device": "auto|cpu|cuda",
-    "engine_with_prompts": true,
-    "engine_include_all_windows": false,
-    "elapsed_ms": 0,
-    "timings_ms": {
-      "total_ms": 0
-    }
-  }
+  "metadata": { ... }
 }
 ```
-
-Notes:
-- Endpoint validates WAV header (`RIFF`/`WAVE`) and rejects non-WAV input.
-- `all_windows` is present only when `engine_include_all_windows=true`.
 
 ---
 
-## 6) PUT /final-checklist
+## PUT /final-checklist
 
-Brief description: returns the persistent checklist state (`persistent_checklist_state.json`) and optionally generates a filled PDF via `pdfmaker.py`.
+Returns the persistent checklist state and optionally generates a filled safety PDF.
 
-### Request JSON
+**Required parameters:**
 
-```json
-{
-  "part": "hydraulic_excavator",
-  "manual_hint": "GC",
-  "generate_pdf": true,
-  "pdf_template_path": "/abs/path/safety_fillable.pdf",
-  "pdf_output_path": "/abs/path/checklists/hydraulic_excavator/final_checklist_filled.pdf",
-  "inspector_name": "AI Inspector",
-  "serial_number": "ABC123",
-  "machine_hours": "2450"
-}
-```
+| Field | Type | Description |
+|---|---|---|
+| `part` | string | Machine part identifier |
 
-Required:
-- `part` (string)
+**Optional parameters:**
 
-### Response schema
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `generate_pdf` | boolean | true | Generate filled PDF |
+| `pdf_template_path` | string | -- | Path to fillable PDF template |
+| `pdf_output_path` | string | -- | Output path for filled PDF |
+| `inspector_name` | string | `AI Inspector` | Inspector name for PDF |
+| `serial_number` | string | -- | Machine serial number |
+| `machine_hours` | string | -- | Machine hours reading |
+
+**Response:**
 
 ```json
 {
@@ -563,14 +363,6 @@ Required:
       }
     ]
   },
-  "inspector_notes": [
-    {
-      "timestamp_utc": "string",
-      "source": "string",
-      "note": "string",
-      "image_path": "string"
-    }
-  ],
   "items": [
     {
       "id": 1,
@@ -578,7 +370,7 @@ Required:
       "checklist_item": "string",
       "checklist_definition": "string",
       "section": "string",
-      "status": "PASS|FAIL|UNKNOWN",
+      "status": "PASS | FAIL | UNKNOWN",
       "score": 0,
       "confidence": 0.0,
       "reason": "string",
@@ -588,15 +380,6 @@ Required:
       "last_updated_utc": "string or null"
     }
   ],
-  "metadata": {
-    "updated_at_utc": "string",
-    "generate_pdf": true,
-    "pdf_template_path": "string",
-    "pdf_output_path": "string",
-    "pdf_generation_error": "string or null",
-    "pdf_generation_ms": 0,
-    "pdfmaker_stdout": "string or null",
-    "elapsed_ms": 0
-  }
+  "metadata": { ... }
 }
 ```

@@ -1,91 +1,185 @@
-<div align="center">
-  <img src="./eaglezero_logo.png" alt="EagleZero Logo" width="250"/>
-  <h1>CAugmenT: Omni-Inspect (Project EagleZero)</h1>
-  <p><strong>Transforming routine visual inspections into predictive maintenance and aftermarket revenue.</strong></p>
-  <p><em>Created for the HackIL26 Caterpillar Challenge by Raghav Tirumale, Ram Reddy, Neil Deo, and Ved Vyas</em></p>
-</div>
+# CAugmenT: Omni-Inspect
+
+**Project EagleZero**
+
+Multimodal AI for next-generation equipment inspection and aftermarket growth.
+
+Built for the HackIL 2026 Caterpillar Challenge by Raghav Tirumale, Ram Reddy, Neil Deo, and Ved Vyas.
 
 ---
 
-## 1. Executive Summary & The Vision
-As the heavy machinery industry faces a widening skills gap and a growing imperative to maximize equipment uptime, traditional manual inspections are no longer sufficient. 
+## Overview
 
-**CAugmenT (Omni-Inspect)** fuses the capabilities of CAT Inspect and CAT AI Assistant. It is not a digitized PDF checklist; it is an intelligent, voice-first, multimodal application that acts as an "Expertise Multiplier"—a veteran mechanic looking over the shoulder of a novice. By fusing edge-based acoustic anomaly detection, real-time computer vision, and a direct integration into the CAT dealer ecosystem, CAugmenT transforms a mandatory compliance task into a **predictive maintenance engine and a direct aftermarket sales funnel.**
+CAugmenT fuses the capabilities of CAT Inspect and CAT AI Assistant into a single intelligent application. It replaces static PDF checklists with a voice-first, multimodal system that combines real-time computer vision, operator speech transcription, and acoustic anomaly detection. The result is an inspection tool that coaches operators in real time, catches degradation that paper forms cannot, and converts every detected anomaly into a direct aftermarket parts order.
 
----
+The system addresses three business imperatives simultaneously:
 
-## 2. The Market Reality & Value Proposition
-
-### 🌊 The "Silver Tsunami" (The Skills Gap)
-Master mechanics with 30 years of experience are retiring, leaving junior operators on the front lines. These new operators lack the tribal knowledge to spot subtle wear patterns—like a slightly bent linkage or a faint hydraulic hiss—before they cause catastrophic failure.
-* **CAugmenT Value:** Serves as the "Ghost of the Master Mechanic." Through Text-to-Speech (TTS) augmented coaching, it actively stops operators from making dangerous mistakes and guides them through complex diagnostic steps in real-time.
-
-### 💰 The $28 Billion Services Mandate
-Caterpillar's enterprise growth relies on doubling aftermarket parts, maintenance, and digital subscriptions.
-* **CAugmenT Value:** Every detected anomaly is an upsell opportunity. The app identifies the damage, matches it to the exact CAT Part Number via a vector catalog, and surfaces a 1-click CTA to order the replacement or dispatch a service tech.
-
-### ⏱️ Zero Unplanned Downtime
-Reactive maintenance costs enterprise mining and construction clients millions per hour.
-* **CAugmenT Value:** Preventative triage through deep multimodal analysis (visual + acoustic) catches degradation weeks before a sheer break occurs.
+- **The skills gap.** Experienced mechanics are retiring. CAugmenT encodes their expertise into an AI that guides junior operators through complex diagnostics via text-to-speech coaching.
+- **Aftermarket revenue.** Every detected fault maps to a specific CAT part number through a vector catalog, surfacing a one-click order path to the dealer network.
+- **Zero unplanned downtime.** Multimodal analysis (visual plus acoustic) catches internal wear weeks before a catastrophic failure occurs.
 
 ---
 
-## 3. Product Overview: The Core Workflows
+## Core Workflows
 
-Directly addressing the HackIL26 mandates, CAugmenT accelerates operations through three primary AI-driven workflows:
+### 1. Multimodal Active Inspection
 
-### 🔍 Multimodal Active Inspection
-A hands-free, continuous vision and voice capture engine built for gloved operators in bright sunlight.
-- **Voice-First Paradigm:** Operators narrate their walkaround (*"Lower step is bent inward"*). The AI handles data entry.
-- **Live Adjudication:** Streams frames and audio segments to the backend, rendering a real-time feed that classifies components as `PASS`, `MONITOR`, or `CRITICAL` aligned with Cat® Inspect standards.
-- **Emergency Interruption:** If a severe safety issue is detected (e.g., exposed high-voltage line), the app triggers haptic alarms and uses TTS to dictate immediate lock-out procedures pulled directly from the manual.
+A hands-free vision and voice capture engine designed for gloved operators in bright sunlight.
 
-### 🛒 Visual Parts Picker (1-Click Service Funnel)
-The primary revenue generation pipeline and a direct answer to the Visual Parts Identification challenge.
-- When a broken component is photographed, the app extracts its physical signature (geometry, material, condition).
-- It queries the `cat_parts_all` catalog and employs an LLM ranker to return ranked part numbers with fitment certainty, along with a direct **"Order from Dealer"** button to streamline logistics.
+The operator narrates their walkaround while the camera streams frames to the backend. Each frame is paired with the transcribed narration segment and evaluated by GPT-4o Vision against an equipment-specific checklist. Components are classified as PASS, MONITOR, or CRITICAL. When a severe safety issue is detected, the app interrupts with haptic feedback and speaks lockout/tagout instructions through the headset.
 
-### 🎙️ Acoustic Engine Analyzer
-Visuals cannot diagnose internal engine wear. The Engine Analyzer records brief clips of the running equipment to perform acoustic triage.
-- **Non-Verbal Triage:** Detects "deep metallic knocking" or "rattling" that visual inspections miss, flagging them for deeper mechanical review before catastrophic failure occurs.
+Key implementation details:
 
----
+- Frames are captured via `expo-camera` with pinch-to-zoom and tap-to-focus gesture handling.
+- Narration is recorded continuously using `expo-av` and spliced per frame so each AI evaluation receives the corresponding audio segment.
+- The backend runs `faster-whisper` (CTranslate2) for transcription and a two-stage evaluation: a lightweight pass/fail CNN (`tiny_pass_fail_cnn.pth`) provides a statistical hint, then GPT-4o Vision renders the final adjudication against the transcript and checklist context.
+- Checklists are generated dynamically from equipment PDF manuals via `/generate_checklist`, not hardcoded.
+- Inspector notes, per-item evidence, and confidence scores persist across frames in `persistent_checklist_state.json`.
+- At the end of the inspection, `/final-checklist` compiles the session into a filled safety PDF via `pdfmaker.py`.
 
-## 4. Deep Technical Architecture
+### 2. Visual Parts Picker
 
-The CAugmenT platform is a distributed architecture consisting of a highly-optimized React Native edge application and a sophisticated Python-based AI microservice (`gptagent.py`).
+A one-click service funnel that converts damage identification into a parts order.
 
-### Frontend: Edge-Optimized UX (React Native / Expo)
-Designed specifically for the physical realities of the job site:
-- **Environment Context UI:** High-contrast Dark Charcoal (`#121212`) background for glare reduction, massive `64x64 pt` minimum touch targets for gloved fingers, and Cat Yellow (`#FFB300`) action accents.
-- **Reactive Sensor Array:** Uses `expo-camera` for real-time frame extraction and `expo-av` for continuous voice narration splicing.
-- **State Management:** `Zustand` drives the synchronous Real-Time AI Feed and builds the ongoing state of the `latestReport` without blocking the main UI thread.
+The operator photographs a damaged component. The backend extracts a physical characteristic profile (geometry, material, color, condition, interface signatures) and queries the `cat_parts_all.jsonl` catalog. An LLM ranker selects the top matching CAT part numbers with fitment confidence. The app displays the best match with a direct link to order from the dealer.
 
-### AI Backend: Multimodal Adjudication (FastAPI)
-A comprehensive REST API utilizing state-of-the-art foundation models and specialized edge networks:
+Key implementation details:
 
-1. **Dynamic Context Generation (`/generate_checklist`):** 
-   Instead of static prompts, the agent dynamically parses equipment-specific PDF manuals, extracts protocol requirements, and builds a tailored LLM context on the fly.
-2. **Multimodal Fusion Engine (`/image`):** 
-   Fuses visual frames with `Fast-Whisper` transcribed narration. It utilizes a two-stage evaluation:
-   - **Expert Fallback:** A tiny Pass/Fail CNN (`tiny_pass_fail_cnn.pth`) runs inference to provide a baseline statistical hint.
-   - **LLM Adjudication:** `gpt-4o Vision` evaluates the frame+transcript+hint to confidently output a structured anomaly JSON.
-3. **Acoustic Novelty Detection (`/engine`):** 
-   Audio WAV files are mapped into a latent space using **CLAP** (Contrastive Language-Audio Pretraining). The system calculates the euclidean distance/novelty score against a pre-trained tensor profile of "healthy" idling (`baseline_3066t.npz`).
-4. **Vectorized Part Retrieval (`/part-pick`):** 
-   Generates a physical characteristic profile from a captured image and performs similarity searches against a local vectorstore (`cat_parts_characteristics.jsonl`). An LLM ranker performs the final selection pool reduction.
-5. **Automated Compliance (`/final-checklist`):** 
-   Synthesizes the real-time session into a persistent state and programmatically fills legacy safety PDFs via `pdfmaker.py`, satisfying bureaucratic requirements with zero manual data entry.
+- The `/part-pick` endpoint generates a structured profile from the image via GPT-4o-mini, then performs similarity search against a pre-built vectorstore (`cat_parts_store.json`) derived from `cat_parts_characteristics.jsonl`.
+- An LLM full-catalog selector performs the final ranking, returning up to `catalog_top_k` candidates with similarity scores.
+- The frontend displays part number, name, category, and a direct "Open Part Link" action.
+
+### 3. Acoustic Engine Analyzer
+
+Visual inspections cannot detect internal mechanical degradation. The engine analyzer addresses this gap.
+
+The operator records a brief WAV clip of the running engine. The backend maps the audio into a latent embedding space using CLAP (Contrastive Language-Audio Pretraining) and calculates a novelty score against a baseline acoustic profile of healthy operation (`baseline_3066t.npz`). Windows that exceed the threshold trigger a predictive maintenance alert.
+
+Key implementation details:
+
+- Audio is recorded as 48 kHz, 16-bit linear PCM WAV on both iOS and Android.
+- The `/engine` endpoint validates the RIFF/WAVE header, then runs windowed CLAP embedding extraction.
+- Euclidean distance novelty scoring compares each window against the baseline tensor.
+- CLAP text prompts (e.g., "diesel engine idling smoothly", "deep metallic knocking sound") provide semantic descriptions of the top anomalous windows.
 
 ---
 
-## 5. The ROI & Future Roadmap
+## Architecture
 
-**Immediate ROI:**
-- Drastically reduces inspection time by eliminating paper forms and manual data entry.
-- Directly increases aftermarket parts revenue by removing friction between "Identification" and "Procurement."
-- Lowers safety incidents through real-time procedural coaching.
+### Frontend (React Native / Expo)
 
-**Data Flywheel (Future Roadmap):**
-- **Fleet-Wide Contagion Alerts:** Aggregating wear patterns across a quarry’s fleet to trigger preemptive inspections on sister machines.
-- **Continuous Edge Training:** Every recorded engine anomaly and annotated image feeds back into refining the local expert CNNs and baseline acoustic tensors.
+The mobile application is built with React Native and Expo Router, designed for field conditions:
+
+- High-contrast light theme with a warm neutral background (`#FBFAF9`) and Cat Yellow (`#FFC400`) accent for primary actions.
+- Minimum 54-point touch targets for gloved operation.
+- `Zustand` drives reactive state management. The `inspectionStore` aggregates detected anomalies, computes a rolling health score, and maintains the real-time AI feed without blocking the UI thread.
+- The AI feed panel (`AiFeedPanel`) displays a scrolling log of system and operator messages during inspection.
+- 24 machine families (16 standard, 8 application-specific) are supported, each mapping to a backend `apiPart` identifier and manual hint.
+
+Screen flow: Home -> Inspection Setup (machine selection + checklist generation) -> Inspection (camera + narration) -> Report (summary, analytics, inspector notes, per-item findings with editable severity and score).
+
+### Backend (Python / FastAPI)
+
+The AI microservice (`gptagent.py`) exposes a REST API on port 8081 with the following endpoints:
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/health` | GET | Liveness check |
+| `/generate_checklist` | PUT | Parse equipment PDF manual, extract checklist items, generate LLM prompt |
+| `/image` | PUT | Multimodal frame evaluation (vision + transcription + expert CNN hint) |
+| `/part-pick` | PUT | Visual part identification against the CAT catalog vectorstore |
+| `/engine` | PUT | CLAP-based acoustic novelty detection against baseline tensor |
+| `/final-checklist` | PUT | Compile persistent checklist state and generate filled safety PDF |
+
+Models and libraries used:
+
+| Component | Model / Library | Role |
+|---|---|---|
+| Speech-to-text | faster-whisper (CTranslate2) | Transcribe operator narration per frame |
+| Vision adjudication | GPT-4o / GPT-4o-mini | Evaluate frames against checklist context |
+| Edge fallback | Custom CNN (`tiny_pass_fail_cnn.pth`) | Pass/fail statistical hint for LLM |
+| Acoustic embedding | CLAP (laion/clap) | Map engine audio to latent space |
+| Novelty scoring | NumPy / SciPy | Euclidean distance against baseline tensor |
+| Part profiling | GPT-4o-mini | Extract physical signatures from part images |
+| Vector retrieval | Local vectorstore (JSON) | Similarity search over catalog characteristics |
+| PDF generation | `pdfmaker.py` | Fill legacy safety PDF forms programmatically |
+
+---
+
+## Data Flow
+
+```
+Operator (camera + microphone)
+        |
+        v
+React Native App (Zustand state, expo-camera, expo-av)
+        |
+        |--- frame + audio segment ---> /image
+        |                                   |
+        |                                   |--- faster-whisper --> transcript
+        |                                   |--- CNN expert --> pass/fail hint
+        |                                   |--- GPT-4o Vision --> structured anomaly JSON
+        |                                   |
+        |                                   v
+        |                            persistent_checklist_state.json
+        |
+        |--- part photo ------------> /part-pick
+        |                                   |
+        |                                   |--- GPT-4o-mini --> physical profile
+        |                                   |--- vectorstore --> candidate parts
+        |                                   |--- LLM ranker --> top-k matches
+        |
+        |--- engine WAV clip -------> /engine
+        |                                   |
+        |                                   |--- CLAP --> embedding per window
+        |                                   |--- baseline tensor --> novelty score
+        |
+        |--- finish inspection -----> /final-checklist
+                                            |
+                                            |--- compile state --> executive summary
+                                            |--- pdfmaker.py --> filled safety PDF
+```
+
+---
+
+## Local Development
+
+### Prerequisites
+
+- Node.js 18+
+- Python 3.10+ (for the backend)
+- Expo Go on iOS or Android
+
+### Quick Start
+
+```bash
+# Install frontend dependencies
+npm install
+
+# Download Inter fonts (recommended)
+chmod +x scripts/download-fonts.sh
+./scripts/download-fonts.sh
+
+# Start the Expo development server
+npm start
+```
+
+Scan the QR code with Expo Go on your device. Ensure the backend (`gptagent.py`) is running and reachable for the AI workflows to function.
+
+### Backend
+
+```bash
+# Start the FastAPI agent (default port 8081)
+python gptagent.py --host 0.0.0.0 --port 8081
+```
+
+See `app/GPTAGENT_API_REFERENCE.md` for the complete endpoint specification.
+
+---
+
+## Impact
+
+- Reduces inspection time by eliminating paper forms and manual data entry.
+- Increases aftermarket parts revenue by removing friction between damage identification and procurement.
+- Lowers safety incidents through real-time procedural coaching and lockout instruction delivery.
+- Creates a data flywheel: every recorded anomaly and annotated image feeds back into refining edge models and baseline acoustic profiles, enabling fleet-wide contagion alerts across sister machines.
