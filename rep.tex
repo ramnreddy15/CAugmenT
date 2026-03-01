@@ -299,20 +299,21 @@ Figure~\ref{fig:offline-flow} documents runtime behavior during low or absent co
 
 \begin{figure*}[t]
 \centering
+\resizebox{0.9\textwidth}{!}{
 \begin{tikzpicture}[
-  node distance=0.5cm,
+  node distance=0.4cm,
   %% A full-width box (used for most nodes)
   box/.style={
     rectangle, draw, rounded corners=3pt,
     align=center,
-    minimum width=0.82\columnwidth, minimum height=0.65cm,
+    minimum width=0.82\columnwidth, minimum height=0.6cm,
     line width=0.5pt
   },
   %% Narrow side-branch boxes (error / success variants)
   sbox/.style={
     rectangle, draw, rounded corners=3pt,
     align=center,
-    minimum width=0.36\columnwidth, minimum height=0.65cm,
+    minimum width=0.36\columnwidth, minimum height=0.6cm,
     line width=0.5pt
   },
   decision/.style={
@@ -330,55 +331,55 @@ Figure~\ref{fig:offline-flow} documents runtime behavior during low or absent co
 
 \node[box, fill=blue!10]  (setup)    {Select Machine Family};
 \node[box, fill=blue!10,  below=of setup]   (gen)      {Call \texttt{/generate\_checklist}};
-\node[decision,           below=0.65cm of gen]  (genok)    {API\\reachable?};
+\node[decision,           below=0.5cm of gen]  (genok)    {API\\reachable?};
 
 %% --- Branch nodes for genok ---
 %% Placed LEFT / RIGHT relative to the decision diamond
 \node[sbox, fill=red!10,
-      right=0.5cm of genok,  yshift=-1.5cm]  (genfail)
+      right=0.4cm of genok,  yshift=-1.0cm]  (genfail)
       {Show setup error\\stay on setup screen};
 
 \node[sbox, fill=green!10,
-      left=0.5cm  of genok,  yshift=-1.5cm]  (start)
+      left=0.4cm  of genok,  yshift=-1.0cm]  (start)
       {Start inspection session};
 
 %% Continue main spine below genok — anchor below start (the "Yes" branch)
 \node[box, fill=yellow!12,
-      below=3.0cm of genok]                  (capture)
+      below=1.8cm of genok]                  (capture)
       {Capture frame + splice narration segment\\
        (\texttt{expo-camera} + \texttt{expo-av})};
 
 \node[box, fill=yellow!12, below=of capture] (imageapi) {Call \texttt{/image}};
-\node[decision, below=0.65cm of imageapi]    (imgok)    {Response\\ok?};
+\node[decision, below=0.5cm of imageapi]    (imgok)    {Response\\ok?};
 
 %% --- Branch nodes for imgok ---
 \node[sbox, fill=orange!12,
-      right=0.5cm of imgok,  yshift=-1.5cm]  (imgfail)
+      right=0.4cm of imgok,  yshift=-1.0cm]  (imgfail)
       {Push warning to AI feed\\keep session active};
 
 \node[sbox, fill=green!10,
-      left=0.5cm  of imgok,  yshift=-1.5cm]  (imgsuccess)
+      left=0.4cm  of imgok,  yshift=-1.0cm]  (imgsuccess)
       {Add anomaly to Zustand report\\run haptics/TTS if needed};
 
 %% Continue main spine
 \node[box, fill=blue!10,
-      below=3.0cm of imgok]                  (finish)
+      below=1.8cm of imgok]                  (finish)
       {Finish inspection — call \texttt{/final-checklist}};
 
-\node[decision, below=0.65cm of finish]      (finalok)  {Response\\ok?};
+\node[decision, below=0.5cm of finish]      (finalok)  {Response\\ok?};
 
 %% --- Branch nodes for finalok ---
 \node[sbox, fill=orange!12,
-      right=0.5cm of finalok, yshift=-1.5cm] (reportfail)
+      right=0.4cm of finalok, yshift=-1.0cm] (reportfail)
       {Show ``Final checklist unavailable''\\remain in session};
 
 \node[sbox, fill=green!10,
-      left=0.5cm  of finalok, yshift=-1.5cm] (reportsuccess)
+      left=0.4cm  of finalok, yshift=-1.0cm] (reportsuccess)
       {Merge final checklist\\open report screen};
 
 %% Footer note — full width, centred on the page
 \node[box, fill=gray!10,
-      below=3.0cm of finalok]                (localnote)
+      below=1.8cm of finalok]                (localnote)
       {\textbf{On-device systems active throughout:} camera capture,
        microphone recording, text-to-speech playback,\\
        haptic feedback, and local Zustand inspection state.};
@@ -433,6 +434,7 @@ Figure~\ref{fig:offline-flow} documents runtime behavior during low or absent co
 \draw[arr] (reportfail.south)    |- (localnote.east);
 
 \end{tikzpicture}
+}
 \caption{Offline runtime behaviour in the current implementation. Local capture
 and UI systems continue during network failures; API-dependent inference steps
 retry on the next user action.}
