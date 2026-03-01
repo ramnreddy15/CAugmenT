@@ -13,6 +13,16 @@
 - **Production-Ready Mobile Client:** A fully functioning React Native app for iOS/Android. Live camera, narration splicing, acoustic capture, and automated AI adjudication are fully integrated end-to-end.
 - **Multimodal Depth:** Beyond vision, we fuse *acoustics* and *speech*. A trained `ConstructionExpert` model supplements foundation model reasoning, and contrastive audio embeddings detect engine anomalies.
 
+<div align="center">
+  <img src="./img/inspection_camera_screen.jpg" alt="Inspection Camera View" width="260"/>
+  &nbsp;&nbsp;
+  <img src="./img/inspection_status_screen.jpg" alt="Inspection Status Feed" width="260"/>
+  &nbsp;&nbsp;
+  <img src="./img/inspection_part_screen.jpg" alt="Inspection Findings" width="260"/>
+  <br>
+  <em>Left to right: Live camera capture with AI feed, real-time inspection status, and structured findings view.</em>
+</div>
+
 ---
 
 ## What is CAugmenT?
@@ -67,11 +77,29 @@ No. We use a strictly <strong>event-driven</strong> architecture. We don't run c
 ### 1. Multimodal Inspection 
 The operator narrates while capturing frames. The client splices audio so each frame pairs exactly with its narration segment. The backend transcribes, computes a pass/fail statistical hint via a lightweight CNN, and evaluates the frame/transcript against machine-specific checklist context. If a safety issue is detected, the app pauses and speaks lockout/tagout guidance. The final session compiles into a **Cat Inspect-compatible PDF**.
 
+<div align="center">
+  <img src="./img/hydraulic_hose_failure.png" alt="Hydraulic Hose Failure Detection" width="700"/>
+  <br>
+  <em>Example: AI-adjudicated hydraulic hose failure with structured PASS/FAIL output and recommended action.</em>
+</div>
+
 ### 2. Visual Parts Picker
-The operator captures a damaged component. A physical profile (geometry, material, color, condition, interface type) is extracted. This queries a vector store of Caterpillar parts, retrieving up to 240 candidates. An LLM ranker surfaces the top matches with fitment rationale and direct dealer links—moving from detection to ordering in one tap.
+The operator captures a damaged component. A physical profile (geometry, material, color, condition, interface type) is extracted. This queries a vector store of Caterpillar parts, retrieving up to 240 candidates. An LLM ranker surfaces the top matches with fitment rationale and direct dealer links -- moving from detection to ordering in one tap.
+
+<div align="center">
+  <img src="./img/part_picker_screen.jpg" alt="Visual Parts Picker" width="300"/>
+  <br>
+  <em>Parts Picker: Capture a damaged component and receive ranked Cat part matches with dealer links.</em>
+</div>
 
 ### 3. Acoustic Engine Analysis
 The operator records a high-fidelity WAV clip of a running engine. The backend windows the signal, embeds it with CLAP, and calculates Euclidean distance against a healthy baseline tensor. Anomalies (e.g., metallic knocking) are flagged with semantic text prompts, catching degradation that visual inspections miss.
+
+<div align="center">
+  <img src="./img/engine_analyzer_screen.jpg" alt="Engine Acoustic Analyzer" width="300"/>
+  <br>
+  <em>Engine Analyzer: Record engine audio and receive CLAP-based anomaly detection results.</em>
+</div>
 
 ---
 
