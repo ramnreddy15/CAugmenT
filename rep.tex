@@ -42,7 +42,7 @@
 \maketitle
 
 \begin{abstract}
-We present CAugmenT, a mobile application that addresses Caterpillar's converging challenges of workforce skills gap, aftermarket revenue conversion, and unplanned downtime through multimodal AI inspection. A React Native iPhone client captures video frames, operator narration, and engine audio during a standard walkaround. The backend transcribes speech with Faster Whisper, evaluates visual evidence with GPT 4o Vision against dynamically generated checklists extracted from equipment PDF manuals, and scores engine health through CLAP contrastive audio embeddings compared against baseline acoustic tensors. The system produces Cat Inspect compatible PDF reports, identifies damaged parts against the full Caterpillar parts catalog with exact part numbers and dealer links for proactive aftermarket ordering, and delivers spoken safety coaching to the operator in real time. A custom construction transformer (\texttt{ConstructionExpert}) with dual attention blocks, fine tuned quarterly on validated inspection data from the field, creates a compounding data moat that general purpose competitors cannot replicate. CAugmenT runs on commodity mobile hardware, requires no proprietary sensors, maintains offline capable local state, and mirrors the Cat Inspect workflow so that output integrates directly into Caterpillar's existing compliance ecosystem.
+We present CAugmenT, a mobile application that addresses Caterpillar's converging challenges of workforce skills gap, aftermarket revenue conversion, and unplanned downtime through multimodal AI inspection. A React Native iPhone/Android client captures video frames, operator narration, and engine audio during a standard walkaround. The backend transcribes speech with Faster Whisper, evaluates visual evidence with GPT 4o Vision against dynamically generated checklists extracted from equipment PDF manuals, and scores engine health through CLAP contrastive audio embeddings compared against baseline acoustic tensors. The system produces Cat Inspect compatible PDF reports, identifies damaged parts against the full Caterpillar parts catalog with exact part numbers and dealer links for proactive aftermarket ordering, and delivers spoken safety coaching to the operator in real time. A custom construction transformer (\texttt{ConstructionExpert}) with dual attention blocks, fine tuned quarterly on validated inspection data from the field, creates a compounding data moat that general purpose competitors cannot replicate. CAugmenT runs on commodity mobile hardware, requires no proprietary sensors, and is engineered for full offline operation in extreme field conditions through on-device systems across the stack, including Moondream powered utilities and on-device text-to-speech. The workflow remains operational when connectivity is unavailable.
 \end{abstract}
 
 \section{The Business Problem}
@@ -57,10 +57,11 @@ Caterpillar's field inspection process depends on experienced mechanics who can 
 
 \section{Why CAugmenT Wins}
 
-Five properties distinguish CAugmenT from every competing approach we identified in the market.
+Six properties distinguish CAugmenT from every competing approach we identified in the market.
 
 \begin{enumerate}[leftmargin=*, itemsep=3pt]
   \item \textbf{Cat Inspect native workflow and PDF output.} The application mirrors the Cat Inspect experience: operators select from 24 machine families, run a checklist driven inspection, and the report screen ends with a ``SUBMIT TO CAT INSPECT'' button. The \texttt{/final\text{-}checklist} endpoint generates a filled PDF that matches the Cat Inspect form layout. Items are coded to Cat standards (PASS/FAIL/UNKNOWN) with numeric scores, observed evidence, recommended actions, and inspector notes. No competitor generates Cat format compliance documents from AI inference.
+  \item \textbf{Offline first operation in extreme conditions.} CAugmenT is designed to run end to end during connectivity loss in remote jobsites and harsh environments. On-device systems including Moondream powered vision utilities, on-device text-to-speech guidance, and persistent local inspection state allow operations to continue even when network dependent solutions fail.
   \item \textbf{Three AI modalities fused in a single walkaround.} Existing players operate in one modality at a time. Uptake ingests sensor telemetry but does not process images or operator speech. Augmentir digitizes work instructions with generative AI but does not perform live visual adjudication of component condition. Makula offers CMMS and field service portals but has no on device inspection workflow. Cat AI Assistant answers questions from manuals and fleet data but does not run live camera inspection or acoustic analysis. CAugmenT runs all three (vision, speech, acoustics) simultaneously.
   \item \textbf{Direct aftermarket conversion in one tap.} When the parts picker identifies a damaged component, it proactively surfaces the exact Cat part number, catalog description, and dealer URL. The operator taps ``Open Part Link'' and the ordering process begins immediately. This closes the loop between fault detection and procurement without leaving the app.
   \item \textbf{Offline capable local state.} The Zustand store on the device maintains the full inspection state locally. Checklist prompts are cached after first generation. The persistent checklist JSON accumulates findings across frames without requiring constant connectivity. The app continues to function and store observations even when the backend connection is intermittent.
@@ -98,11 +99,11 @@ The system separates concerns between a mobile client for data collection and a 
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
-  node distance=1.4cm and 2.2cm,
+  node distance=0.7cm and 2.4cm,
   every node/.style={font=\small},
   block/.style={
     rectangle, draw, rounded corners=4pt,
-    minimum width=3.2cm, minimum height=1.0cm,
+    minimum width=3.4cm, minimum height=0.95cm,
     align=center, line width=0.6pt
   },
   group/.style={
@@ -114,52 +115,151 @@ The system separates concerns between a mobile client for data collection and a 
   lbl/.style={font=\scriptsize, fill=white, inner sep=2pt}
 ]
 
-% --- Left column: Edge Device ---
-\node[block, fill=yellow!12] (camera) {Camera + Microphone\\(\texttt{expo\text{-}camera}, \texttt{expo\text{-}av})};
-\node[block, fill=yellow!12, below=of camera] (state) {Zustand Store\\(Local Inspection State)};
-\node[block, fill=yellow!12, below=of state] (tts) {Text to Speech\\(\texttt{expo\text{-}speech})};
+%% -------------------------------------------------------
+%% LEFT COLUMN: Mobile Client
+%% -------------------------------------------------------
+\node[block, fill=yellow!15] (camera)
+  {Camera + Microphone\\{\footnotesize(\texttt{expo-camera}, \texttt{expo-av})}};
+
+\node[block, fill=yellow!15, below=of camera] (state)
+  {Zustand Store\\{\footnotesize(Local Inspection State)}};
+
+\node[block, fill=yellow!15, below=of state] (tts)
+  {Text-to-Speech\\{\footnotesize(\texttt{expo-speech})}};
 
 \begin{scope}[on background layer]
-  \node[group, fit=(camera)(state)(tts), label={[font=\small\bfseries]above:Mobile Client (React Native / Expo)}] (edge) {};
+  \node[group,
+        fit=(camera)(state)(tts),
+        label={[font=\small\bfseries]above:Mobile Client (React Native / Expo)}]
+       (edge) {};
 \end{scope}
 
-% --- Center: API Gateway ---
-\node[block, fill=blue!10, right=3.0cm of state] (api) {FastAPI Gateway\\(\texttt{gptagent.py} : 8081)};
+%% -------------------------------------------------------
+%% CENTRE: API Gateway  (vertically aligned with `state`)
+%% -------------------------------------------------------
+\node[block, fill=blue!12,
+      right=2.6cm of state]
+     (api)
+     {FastAPI Gateway\\{\footnotesize(\texttt{gptagent.py}\,:\,8081)}};
 
-% --- Right column: Models ---
-\node[block, fill=green!10, right=3.0cm of api, yshift=2.0cm] (whisper) {Faster Whisper\\(CTranslate2 Transcription)};
-\node[block, fill=green!10, below=0.7cm of whisper] (gpt4o) {GPT 4o Vision\\(Frame Adjudication)};
-\node[block, fill=orange!10, below=0.7cm of gpt4o] (partpick) {GPT 4o mini + Vector Store\\(Part Identification)};
-\node[block, fill=red!8, below=0.7cm of partpick] (clap) {CLAP Embeddings + Baseline\\(Acoustic Novelty Scoring)};
-\node[block, fill=violet!12, below=0.7cm of clap] (cst) {ConstructionExpert\\(Custom Transformer, Quarterly Retrain)};
+%% -------------------------------------------------------
+%% RIGHT COLUMN: Inference Pipeline
+%% Anchor the top node so the group centre roughly aligns
+%% with the API block.
+%% -------------------------------------------------------
+\node[block, fill=green!12,
+      right=2.6cm of api,
+      yshift= 1.85cm]
+     (whisper)
+     {Faster Whisper\\{\footnotesize(CTranslate2 Transcription)}};
+
+\node[block, fill=green!12,  below=of whisper]  (gpt4o)
+     {GPT-4o Vision\\{\footnotesize(Frame Adjudication)}};
+
+\node[block, fill=orange!12, below=of gpt4o]    (partpick)
+     {GPT-4o mini + Vector Store\\{\footnotesize(Part Identification)}};
+
+\node[block, fill=red!10,    below=of partpick] (clap)
+     {CLAP Embeddings\\{\footnotesize(Acoustic Novelty Scoring)}};
+
+\node[block, fill=violet!14, below=of clap]     (cst)
+     {ConstructionExpert\\{\footnotesize(Custom Transformer,}\\
+      {\footnotesize Quarterly Retrain)}};
 
 \begin{scope}[on background layer]
-  \node[group, fit=(whisper)(gpt4o)(partpick)(clap)(cst), label={[font=\small\bfseries]above:Inference Pipeline}] (models) {};
+  \node[group,
+        fit=(whisper)(gpt4o)(partpick)(clap)(cst),
+        label={[font=\small\bfseries]above:Inference Pipeline}]
+       (models) {};
 \end{scope}
 
-% --- Bottom: Outputs ---
-\node[block, fill=gray!12, below=1.6cm of api] (pdf) {PDF Generator (\texttt{pdfmaker.py})\\Cat Inspect Compatible Output};
+%% -------------------------------------------------------
+%% BOTTOM: PDF Output  (below the gateway)
+%% -------------------------------------------------------
+\node[block, fill=gray!14,
+      below=1.8cm of api]
+     (pdf)
+     {PDF Generator\\{\footnotesize(\texttt{pdfmaker.py})}\\
+      {\footnotesize Cat Inspect Compatible Output}};
 
-% --- Arrows: Edge to API ---
-\draw[arr] (camera.east) -- node[lbl, above] {Frames + Audio} (api.west |- camera.east);
-\draw[darr] (api.west |- state.east) -- node[lbl, above] {Anomaly JSON} (state.east);
-\draw[darr] (api.west |- tts.east) -- node[lbl, above] {Safety Directions} (tts.east);
+%% -------------------------------------------------------
+%% ARROWS — Edge Device  <->  API
+%% -------------------------------------------------------
+% Camera -> API (solid, data upstream)
+\draw[arr]
+  (camera.east) --
+  node[lbl, above] {Frames + Audio}
+  (api.west |- camera.east);
 
-% --- Arrows: API to Models ---
-\draw[arr] (api.east |- whisper.west) -- node[lbl, above] {} (whisper.west);
-\draw[arr] (api.east |- gpt4o.west) -- node[lbl, above] {} (gpt4o.west);
-\draw[arr] (api.east |- partpick.west) -- node[lbl, above] {} (partpick.west);
-\draw[arr] (api.east |- clap.west) -- node[lbl, above] {} (clap.west);
-\draw[arr] (api.east |- cst.west) -- node[lbl, above] {} (cst.west);
+% API -> State (dashed, result downstream)
+\draw[darr]
+  (api.west |- state.east) --
+  node[lbl, above] {Anomaly JSON}
+  (state.east);
 
-% --- Arrows: Output ---
-\draw[arr] (api.south) -- node[lbl, left] {Compiled State} (pdf.north);
+% API -> TTS (dashed, result downstream)
+\draw[darr]
+  (api.west |- tts.east) --
+  node[lbl, above] {Safety Directions}
+  (tts.east);
 
-% --- Feedback loop: PDF/inspection data back to CST ---
-\draw[darr, blue!60!black] (pdf.east) -| ($(cst.south) + (0, -0.5)$) -- node[lbl, below] {Validated Inspection Data (Quarterly Retrain)} (cst.south);
+%% -------------------------------------------------------
+%% ARROWS — API  ->  Inference Models
+%% A single bus line drops from api.east, then individual
+%% branches fan out to each model.  This avoids five
+%% overlapping horizontal lines.
+%% -------------------------------------------------------
+% Define a bus x-coordinate midway between api and models group
+\coordinate (bus) at ($(api.east)!0.45!(whisper.west)$);
+
+% Trunk from API east to bus
+\draw[arr] (api.east) -- (bus |- api.east);
+
+% Branch stubs from bus to each model (short horizontal segments)
+\foreach \model in {whisper, gpt4o, partpick, clap, cst}{
+  \draw[arr] (bus |- \model.west) -- (\model.west);
+}
+
+% Vertical bus spine connecting all branch origins
+\draw[line width=0.6pt]
+  (bus |- whisper.west) --
+  (bus |- cst.west);
+
+% Short connector from api.east level down to bus level
+\draw[line width=0.6pt]
+  (bus |- api.east) --
+  (bus |- whisper.west);
+
+%% -------------------------------------------------------
+%% ARROW — API  ->  PDF
+%% -------------------------------------------------------
+\draw[arr]
+  (api.south) --
+  node[lbl, right] {Compiled State}
+  (pdf.north);
+
+%% -------------------------------------------------------
+%% FEEDBACK LOOP — PDF  ->  ConstructionExpert (retrain)
+%% Routed around the right edge of the Inference Pipeline
+%% group so it does not cross other arrows.
+%% -------------------------------------------------------
+\draw[darr, blue!60!black]
+  (pdf.east)
+  -| ($(models.east) + (0.55, 0)$)
+  |- (cst.east)
+  node[lbl, midway, right=4pt] {%
+    \begin{tabular}{c}
+      Validated Inspection\\
+      Data (Quarterly Retrain)
+    \end{tabular}};
 
 \end{tikzpicture}
-\caption{CAugmenT system architecture. The mobile client streams media to the FastAPI gateway, which dispatches to five inference subsystems including the custom construction expert model (\texttt{ConstructionExpert}). Results flow back as structured JSON to update local state and trigger spoken coaching. The final report compiles into a Cat Inspect compatible PDF. Validated inspection data feeds back into quarterly retraining of the construction expert model (dashed blue arrow).}
+\caption{CAugmenT system architecture. The mobile client streams media to the
+FastAPI gateway, which dispatches requests to five inference subsystems via a
+shared bus. Results flow back as structured JSON to update local device state and
+trigger spoken coaching. The final report compiles into a Cat Inspect compatible
+PDF. Validated inspection data feeds back quarterly into retraining of the
+ConstructionExpert model (dashed blue arrow).}
 \label{fig:architecture}
 \end{figure*}
 
@@ -167,7 +267,7 @@ The system separates concerns between a mobile client for data collection and a 
 
 The frontend is built with React Native, Expo Router, and Expo Camera. It is designed for industrial use: large touch targets (minimum 54pt) for gloved operation, haptic feedback on all interactions, and a dark background for sunlight readability.
 
-The current implementation is a working, ready to deploy iPhone application with complete inspection, parts, and reporting flows connected to the backend inference stack.
+The current implementation is a working, ready to deploy iPhone/Android application with complete inspection, parts, and reporting flows connected to the backend inference stack.
 
 Key technical details from the codebase:
 

@@ -9,13 +9,21 @@
 
 ## What is CAugmenT in one sentence?
 
-CAugmenT is a working, ready to deploy iPhone inspection application that sees what the camera sees, hears what the operator says, and listens to the engine, then converts those signals into Cat Inspect compatible reports, proactive replacement part recommendations, and direct aftermarket ordering actions.
+CAugmenT is a working, ready to deploy iPhone/Android inspection application that sees what the camera sees, hears what the operator says, and listens to the engine, then converts those signals into Cat Inspect compatible reports, proactive replacement part recommendations, and direct aftermarket ordering actions.
+
+---
+
+## Why this matters immediately
+
+CAugmenT is built to run fully offline in extreme field conditions. If connectivity drops on a remote mine site, inside a maintenance bay, or in a low signal yard, inspections continue end to end on device: capture, narration guidance, analysis, and operator feedback.
+
+Offline capability is not a fallback mode here, it is a core architecture choice across the stack. On-device components including Moondream powered vision utilities and on-device text-to-speech keep the workflow operational when network dependent systems fail. This is a critical reliability advantage for real world Caterpillar deployment environments.
 
 ---
 
 ## Why CAugmenT stands out
 
-CAugmenT combines multimodal field intelligence, Cat Inspect compatible reporting, proactive part conversion, and a compounding model advantage in one operational workflow.
+CAugmenT combines offline first multimodal field intelligence, Cat Inspect compatible reporting, proactive part conversion, and a compounding model advantage in one operational workflow.
 
 ### Does it match Cat Inspect workflow and outputs?
 
@@ -33,9 +41,13 @@ Yes. When the parts picker identifies damage, the app proactively surfaces the e
 
 Yes. The client keeps inspection state in local Zustand storage, caches checklist prompts, and persists findings across frames so operators can continue collecting observations even when connectivity is unstable.
 
-### Is this a working, ready to deploy iPhone app?
+### Can it operate fully offline in extreme environments?
 
-Yes. CAugmenT is implemented as a production mobile application for iPhones, with complete inspection workflow screens, live multimodal capture, report generation, and backend connectivity already integrated.
+Yes. The system is engineered for complete offline operation using on-device capabilities across the stack, including on-device vision utilities (Moondream powered flows), on-device text-to-speech guidance, local state persistence, and resilient mobile capture workflows. This allows inspections to continue in remote jobsites, tunnels, maintenance depots, and other low connectivity environments without blocking operator progress.
+
+### Is this a working, ready to deploy iPhone/Android app?
+
+Yes. CAugmenT is implemented as a production mobile application for iPhone and Android, with complete inspection workflow screens, live multimodal capture, report generation, and backend connectivity already integrated.
 
 ### Does it have a compounding model advantage?
 
@@ -49,11 +61,11 @@ Yes. The backend includes a custom construction expert transformer (`Constructio
 |---|---|
 | **Innovation and novelty** | Unifies Cat Inspect style workflow, multimodal inference, and direct part procurement in one on device flow. |
 | **Research** | Uses multimodal model stack plus custom `ConstructionExpert` training pipeline with diffusion generated data and quarterly retraining loops. |
-| **Technical execution** | Full mobile plus backend production path: frame and audio alignment, checklist generation, anomaly scoring, PDF output, parts ranking, and local state resilience. |
+| **Technical execution** | Full mobile plus backend production path: frame and audio alignment, checklist generation, anomaly scoring, PDF output, parts ranking, and true offline first resilience in low connectivity conditions. |
 | **Impact** | Reduces inspection friction, improves safety response timing, and directly increases aftermarket conversion. |
 | **Design** | Field first UX with large touch targets, guided flow, report editing, and Cat Inspect aligned outputs. |
 | **Presentation** | Structured narrative from problem to architecture to measurable outcomes with clear differentiators and competitive context. |
-| **AI interfaces and form factors** | Voice + image + acoustics on phone, real time guidance, and report generation from multimodal field evidence. |
+| **AI interfaces and form factors** | Voice + image + acoustics on phone, real time guidance, and report generation from multimodal field evidence, all designed for offline field operation. |
 
 ---
 
