@@ -16,6 +16,8 @@
 \usepackage[none]{hyphenat}
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, calc, backgrounds}
 
+\sloppy
+
 \hypersetup{
   colorlinks=true,
   linkcolor=black,
@@ -23,7 +25,7 @@
   urlcolor=blue!60!black
 }
 
-\title{\textbf{CAugmenT: Omni Inspect} \\ \large Multimodal AI for Equipment Inspection and Diagnostics}
+\title{\textbf{CAugmenT: Omni Inspect} \\ \large Multimodal AI for Equipment Inspection, Operator Coaching, and Aftermarket Integration}
 
 \author{
   \textbf{Raghav Tirumale} \\ \texttt{raghavt3@illinois.edu} \and
@@ -40,46 +42,53 @@
 \maketitle
 
 \begin{abstract}
-We present CAugmenT, a multimodal application designed to automate heavy equipment inspection through edge computing and machine learning. The system replaces static compliance checklists with an interactive React Native client that captures continuous video, operator speech, and engine acoustics. A Python backend processes these streams using Faster Whisper for transcription, GPT 4o Vision for visual assessment, and CLAP embeddings for acoustic anomaly detection. This architecture provides real time operational coaching, visual part retrieval from a vector catalog, and structural analysis of machinery health. We detail the system components, API design, and integration techniques required to execute these workflows effectively in field environments.
+We present CAugmenT, a mobile application that addresses Caterpillar's converging challenges of workforce skills gap, aftermarket revenue conversion, and unplanned downtime through multimodal AI inspection. A React Native client captures video frames, operator narration, and engine audio during a standard walkaround. The backend transcribes speech with Faster Whisper, evaluates visual evidence with GPT 4o Vision against dynamically generated checklists extracted from equipment PDF manuals, and scores engine health through CLAP contrastive audio embeddings compared against baseline acoustic tensors. The system produces Cat Inspect compatible PDF reports, identifies damaged parts against the full Caterpillar parts catalog with exact part numbers and dealer links for immediate aftermarket conversion, and delivers spoken safety coaching to the operator in real time. CAugmenT runs on commodity mobile hardware, requires no proprietary sensors, maintains offline capable local state, and mirrors the Cat Inspect workflow so that output integrates directly into Caterpillar's existing compliance ecosystem.
 \end{abstract}
 
-\section{Introduction}
+\section{The Business Problem}
 
-Caterpillar operates in an environment where predictive maintenance and equipment uptime are critical. Traditional inspection methods rely heavily on operator experience, which can be inconsistent and prone to oversight.
+Caterpillar's field inspection process depends on experienced mechanics who can recognize subtle wear patterns during a walkaround. Three converging pressures make this unsustainable:
 
-CAugmenT replaces manual data entry with an automated evaluation pipeline. The application acts as a diagnostic assistant that processes multimodal inputs from the operator and the machine. It features three core functional areas:
-
-\begin{enumerate}[leftmargin=*, itemsep=2pt]
-  \item \textbf{Continuous Monitoring:} The system records walkaround video and audio simultaneously, evaluating component status against specific equipment manuals to catch faults early.
-  \item \textbf{Part Retrieval:} It matches images of damaged components against a vectorized database of Caterpillar parts, reducing procurement friction.
-  \item \textbf{Acoustic Triage:} It analyzes engine audio signatures against established baseline tensors to detect mechanical degradation not visible externally.
+\begin{enumerate}[leftmargin=*, itemsep=3pt]
+  \item \textbf{The skills gap is accelerating.} Master mechanics with decades of experience are retiring. The operators replacing them lack the tacit knowledge to catch a slightly bent linkage or a faint hydraulic hiss before it becomes a catastrophic failure. Pattern recognition built over 30 years cannot be transferred through a training manual.
+  \item \textbf{Aftermarket revenue requires conversion, not just detection.} Caterpillar's \$28B services target depends on doubling aftermarket parts, maintenance, and digital subscription revenue. Today, when an operator notices damage, the path from identification to procurement involves multiple phone calls, manual catalog lookups, and dealer coordination. Every hour of friction is lost revenue.
+  \item \textbf{Unplanned downtime costs millions per hour.} Mining and construction customers cannot tolerate reactive maintenance. A single undetected engine fault or structural failure can halt an entire site. Paper checklists and static PDF forms do not catch the problems that experienced mechanics would have spotted.
 \end{enumerate}
 
-By integrating speech recognition, computer vision, and audio processing, the application standardizes inspection reporting and reduces the cognitive load on operators.
+\section{Why CAugmenT Wins}
+
+Four properties distinguish CAugmenT from every competing approach we identified in the market.
+
+\begin{enumerate}[leftmargin=*, itemsep=3pt]
+  \item \textbf{Cat Inspect native workflow and PDF output.} The application mirrors the Cat Inspect experience: operators select from 24 machine families, run a checklist driven inspection, and the report screen ends with a ``SUBMIT TO CAT INSPECT'' button. The \texttt{/final\text{-}checklist} endpoint generates a filled PDF that matches the Cat Inspect form layout. Items are coded to Cat standards (PASS/FAIL/UNKNOWN) with numeric scores, observed evidence, recommended actions, and inspector notes. No competitor generates Cat format compliance documents from AI inference.
+  \item \textbf{Three AI modalities fused in a single walkaround.} Existing players operate in one modality at a time. Uptake ingests sensor telemetry but does not process images or operator speech. Augmentir digitizes work instructions with generative AI but does not perform live visual adjudication of component condition. Makula offers CMMS and field service portals but has no on device inspection workflow. Cat AI Assistant answers questions from manuals and fleet data but does not run live camera inspection or acoustic analysis. CAugmenT runs all three (vision, speech, acoustics) simultaneously.
+  \item \textbf{Direct aftermarket conversion in one tap.} When the parts picker identifies a damaged component, it returns the exact Cat part number, catalog description, and dealer URL. The operator taps ``Open Part Link'' and the order process begins. This closes the loop between fault detection and procurement without leaving the app.
+  \item \textbf{Offline capable local state.} The Zustand store on the device maintains the full inspection state locally. Checklist prompts are cached after first generation. The persistent checklist JSON accumulates findings across frames without requiring constant connectivity. The app continues to function and store observations even when the backend connection is intermittent.
+\end{enumerate}
 
 \section{Challenge Statement}
 
-The HackIL 2026 Caterpillar challenge requested solutions that reimagine machine inspection. The core mandates were:
+The HackIL 2026 Caterpillar challenge asks participants to reimagine machine inspection using AI. The mandates are:
 
 \begin{itemize}[leftmargin=*, itemsep=2pt]
-  \item \textbf{Multimodal Analysis:} Combine voice and image data to produce structured reports aligned with safety standards.
-  \item \textbf{Visual Part Identification:} Allow users to photograph broken parts and retrieve exact part numbers with fitment confidence scores.
+  \item \textbf{Multimodal inspection.} Combine voice and image data to produce structured reports aligned with Cat\textsuperscript{\textregistered} Inspect standards.
+  \item \textbf{Visual parts identification.} Photograph a damaged component and receive ranked part numbers with fitment confidence.
 \end{itemize}
 
-CAugmenT fulfills these requirements and introduces engine acoustic analysis as a third diagnostic layer.
+CAugmenT fulfills both mandates and adds acoustic engine analysis as a third diagnostic layer that no visual inspection can replicate.
 
 \section{System Architecture}
 
-The system is separated into a mobile client for data collection and a backend API for inference. Figure~\ref{fig:architecture} illustrates the layout and data flow.
+The system separates concerns between a mobile client for data collection and a Python backend for inference. Figure~\ref{fig:architecture} illustrates the layout.
 
 \begin{figure*}[t]
 \centering
 \begin{tikzpicture}[
-  node distance=1.2cm and 2.0cm,
+  node distance=1.4cm and 2.2cm,
   every node/.style={font=\small},
   block/.style={
     rectangle, draw, rounded corners=4pt,
-    minimum width=3.0cm, minimum height=1.0cm,
+    minimum width=3.2cm, minimum height=1.0cm,
     align=center, line width=0.6pt
   },
   group/.style={
@@ -87,145 +96,176 @@ The system is separated into a mobile client for data collection and a backend A
     inner sep=10pt, line width=0.5pt
   },
   arr/.style={-{Latex[length=2.5mm]}, line width=0.6pt},
+  darr/.style={-{Latex[length=2.5mm]}, dashed, line width=0.5pt},
   lbl/.style={font=\scriptsize, fill=white, inner sep=2pt}
 ]
 
-% Edge Device
-\node[block, fill=yellow!12] (client) {React Native Client\\(Camera and Mic)};
-\node[block, fill=yellow!12, below=0.8cm of client] (state) {Zustand Store\\(Local State)};
+% --- Left column: Edge Device ---
+\node[block, fill=yellow!12] (camera) {Camera + Microphone\\(\texttt{expo\text{-}camera}, \texttt{expo\text{-}av})};
+\node[block, fill=yellow!12, below=of camera] (state) {Zustand Store\\(Local Inspection State)};
+\node[block, fill=yellow!12, below=of state] (tts) {Text to Speech\\(\texttt{expo\text{-}speech})};
 
 \begin{scope}[on background layer]
-  \node[group, fit=(client)(state), label={[font=\small\bfseries]above:Edge Device}] (edge) {};
+  \node[group, fit=(camera)(state)(tts), label={[font=\small\bfseries]above:Mobile Client (React Native / Expo)}] (edge) {};
 \end{scope}
 
-% API Gateway
-\node[block, fill=blue!10, right=2.5cm of client, yshift=-0.9cm] (api) {FastAPI Gateway\\(\texttt{gptagent.py})};
+% --- Center: API Gateway ---
+\node[block, fill=blue!10, right=3.0cm of state] (api) {FastAPI Gateway\\(\texttt{gptagent.py} : 8081)};
 
-% AI Models
-\node[block, fill=green!10, right=2.5cm of api, yshift=2.2cm] (whisper) {Faster Whisper\\(Transcription)};
-\node[block, fill=green!10, below=0.6cm of whisper] (gpt4o) {GPT 4o Vision\\(Adjudication)};
-\node[block, fill=orange!10, below=0.6cm of gpt4o] (partpick) {GPT 4o mini\\(Part Profiler)};
-\node[block, fill=red!8, below=0.6cm of partpick] (clap) {CLAP Embeddings\\(Acoustic Analysis)};
+% --- Right column: Models ---
+\node[block, fill=green!10, right=3.0cm of api, yshift=2.0cm] (whisper) {Faster Whisper\\(CTranslate2 Transcription)};
+\node[block, fill=green!10, below=0.7cm of whisper] (gpt4o) {GPT 4o Vision\\(Frame Adjudication)};
+\node[block, fill=orange!10, below=0.7cm of gpt4o] (partpick) {GPT 4o mini + Vector Store\\(Part Identification)};
+\node[block, fill=red!8, below=0.7cm of partpick] (clap) {CLAP Embeddings + Baseline\\(Acoustic Novelty Scoring)};
 
 \begin{scope}[on background layer]
-  \node[group, fit=(whisper)(gpt4o)(partpick)(clap), label={[font=\small\bfseries]above:Inference Models}] (models) {};
+  \node[group, fit=(whisper)(gpt4o)(partpick)(clap), label={[font=\small\bfseries]above:Inference Pipeline}] (models) {};
 \end{scope}
 
-% Outputs
-\node[block, fill=gray!10, below=1.5cm of api] (pdf) {PDF Generator\\(\texttt{pdfmaker.py})};
+% --- Bottom: Outputs ---
+\node[block, fill=gray!12, below=1.6cm of api] (pdf) {PDF Generator (\texttt{pdfmaker.py})\\Cat Inspect Compatible Output};
 
-% Routing
-\draw[arr] (client) -- node[lbl, above, sloped] {Media Streams} (api);
-\draw[arr] (api) -- node[lbl, below, sloped] {JSON Updates} (state);
+% --- Arrows: Edge to API ---
+\draw[arr] (camera.east) -- node[lbl, above] {Frames + Audio} (api.west |- camera.east);
+\draw[darr] (api.west |- state.east) -- node[lbl, above] {Anomaly JSON} (state.east);
+\draw[darr] (api.west |- tts.east) -- node[lbl, above] {Safety Directions} (tts.east);
 
-\draw[arr] (api) |- node[lbl, above, near start] {Audio} (whisper.west);
-\draw[arr] (api) |- node[lbl, above, near start] {Frames} (gpt4o.west);
-\draw[arr] (api) |- node[lbl, above, near start] {Images} (partpick.west);
-\draw[arr] (api) |- node[lbl, above, near start] {WAV Files} (clap.west);
+% --- Arrows: API to Models ---
+\draw[arr] (api.east |- whisper.west) -- node[lbl, above] {} (whisper.west);
+\draw[arr] (api.east |- gpt4o.west) -- node[lbl, above] {} (gpt4o.west);
+\draw[arr] (api.east |- partpick.west) -- node[lbl, above] {} (partpick.west);
+\draw[arr] (api.east |- clap.west) -- node[lbl, above] {} (clap.west);
 
-\draw[arr] (api) -- node[lbl, left] {Report Data} (pdf);
+% --- Arrows: Output ---
+\draw[arr] (api.south) -- node[lbl, left] {Compiled State} (pdf.north);
 
 \end{tikzpicture}
-\caption{System architecture showing the separation of concerns. The mobile client streams media to the backend gateway, which routes data to specific inference models based on the workflow context.}
+\caption{CAugmenT system architecture. The mobile client streams media to the FastAPI gateway, which dispatches to four inference subsystems. Results flow back as structured JSON to update local state and trigger spoken coaching. The final report compiles into a Cat Inspect compatible PDF.}
 \label{fig:architecture}
 \end{figure*}
 
 \subsection{Mobile Client}
 
-The frontend is a React Native application built with Expo. It provides a specialized interface for industrial environments:
+The frontend is built with React Native, Expo Router, and Expo Camera. It is designed for industrial use: large touch targets (minimum 54pt) for gloved operation, haptic feedback on all interactions, and a dark background for sunlight readability.
+
+Key technical details from the codebase:
 
 \begin{itemize}[leftmargin=*, itemsep=2pt]
-  \item \textbf{State Management:} A local Zustand store maintains the active inspection state, aggregating anomaly scores without blocking the main rendering thread.
-  \item \textbf{Sensor Array:} The client accesses the device camera for frame extraction and the microphone for audio recording. Media segments are packaged and transmitted to the backend synchronously.
-  \item \textbf{Auditory Feedback:} The system utilizes native text to speech libraries to dictate critical safety warnings or manual instructions directly to the operator.
+  \item \textbf{Cat Inspect UI pattern.} The application flow mirrors Cat Inspect: machine family selection from 24 supported families, checklist driven inspection with structured findings, a report screen with analytics dashboard (pass/fail/unknown counts, inspector notes, editable severity fields), and a ``SUBMIT TO CAT INSPECT'' action. This ensures operators already familiar with Cat Inspect can adopt CAugmenT without retraining.
+  \item \textbf{Continuous narration splicing.} The client records audio continuously via \texttt{expo\text{-}av} at 48 kHz, 16 bit linear PCM. On each frame capture, it stops the current recording, extracts the audio segment URI, and immediately restarts a new recording. This ensures each backend evaluation receives exactly the audio that corresponds to the captured frame.
+  \item \textbf{Camera controls.} Pinch to zoom and tap to focus gestures are implemented via \texttt{react\text{-}native\text{-}gesture\text{-}handler}. A focus ring overlay provides visual confirmation of the tap point, with automatic reset after 850ms.
+  \item \textbf{TTS coaching interruption.} When a critical finding includes inspector directions, the client pauses narration recording, switches the audio mode to playback, speaks the instructions via \texttt{expo\text{-}speech}, and resumes recording on completion. This prevents the microphone from capturing its own TTS output.
+  \item \textbf{Offline capable state.} A Zustand store (\texttt{inspectionStore}) maintains the full inspection state on device. Checklist prompts are cached after first generation. The persistent checklist JSON (\texttt{persistent\_checklist\_state.json}) accumulates findings across frames without requiring constant server connectivity. The app continues to record observations and update local state even when the backend connection is intermittent, syncing when connectivity returns.
 \end{itemize}
 
 \subsection{Backend Microservice}
 
-The backend is a Python FastAPI server that manages model inference and state persistence. Table~\ref{tab:endpoints} outlines the primary routing logic.
+The backend (\texttt{gptagent.py}) is a FastAPI server on port 8081. Table~\ref{tab:endpoints} lists all endpoints.
 
-\begin{table*}[t]
+\begin{table}[H]
 \centering
-\small
-\begin{tabular}{@{}llp{10cm}@{}}
+\scriptsize
+\begin{tabular}{@{}llp{3.5cm}@{}}
 \toprule
 \textbf{Endpoint} & \textbf{Method} & \textbf{Purpose} \\
 \midrule
-\texttt{/health} & GET & Validates server availability \\
-\texttt{/generate\_checklist} & PUT & Parses equipment manuals and builds LLM context prompts \\
-\texttt{/image} & PUT & Evaluates visual frames alongside transcribed operator audio \\
-\texttt{/part-pick} & PUT & Searches the vectorized parts catalog for matching components \\
-\texttt{/engine} & PUT & Compares engine audio against baseline acoustic tensors \\
-\texttt{/final-checklist} & PUT & Compiles the final JSON state into a formatted safety PDF \\
+\texttt{/health} & GET & Server liveness \\
+\texttt{/generate\_checklist} & PUT & Parse equipment PDF manual, extract items, build LLM evaluation prompt \\
+\texttt{/image} & PUT & Evaluate frame + transcript + CNN hint against checklist \\
+\texttt{/part\text{-}pick} & PUT & Profile image physically, search vector catalog, rank matches \\
+\texttt{/engine} & PUT & CLAP windowed embedding extraction and baseline novelty scoring \\
+\texttt{/final\text{-}checklist} & PUT & Compile persistent state, generate executive summary and filled PDF \\
 \bottomrule
 \end{tabular}
-\caption{Backend API endpoints and their corresponding functions.}
+\caption{Backend API endpoints.}
 \label{tab:endpoints}
-\end{table*}
+\end{table}
 
 \section{Workflows}
 
 \subsection{Inspection Pipeline}
 
-The standard walkaround inspection follows a structured sequence:
-
 \begin{enumerate}[leftmargin=*, itemsep=2pt]
-  \item The client application requests a dynamic checklist for the selected machine family. The backend extracts relevant criteria from stored PDF manuals.
-  \item The operator records video and narrates observations. The client application splices the audio and captures key frames, transmitting them to the server.
-  \item The backend transcribes the audio using Faster Whisper.
-  \item GPT 4o Vision evaluates the image, the transcript, and the checklist context. It returns a structured JSON object containing a severity score, status classification, and detailed reasoning.
-  \item If a critical fault is identified, the backend appends safety instructions. The client reads these instructions aloud to ensure immediate compliance.
-  \item The session concludes by compiling all findings into a final PDF report.
+  \item The operator selects a machine family. The client calls \texttt{/generate\_checklist}, which locates the equipment PDF manual under \texttt{checklists/<part>/}, extracts checklist items with GPT 4o mini, and builds a tailored LLM evaluation prompt. Results are cached; subsequent inspections of the same family reuse the prompt.
+  \item The operator records video and narrates observations. On each capture, the client takes a high quality photo and splices the current audio segment.
+  \item The backend runs two parallel evaluations on the frame: (a) a lightweight pass/fail CNN (\texttt{tiny\_pass\_fail\_cnn.pth}) produces a binary statistical hint with a confidence score, and (b) Faster Whisper transcribes the audio segment using CTranslate2 (configurable model size and compute type: \texttt{base}/\texttt{int8} by default).
+  \item GPT 4o Vision receives the frame, the transcript, the CNN hint, and the checklist context. It outputs structured JSON: status (PASS/FAIL/UNKNOWN), numeric score, checklist code, reason, detailed description, recommended action, and inspector directions.
+  \item The result merges into \texttt{persistent\_checklist\_state.json}. Duplicate checklist items are updated rather than appended, preserving the highest confidence observation. Inspector notes with timestamps, source labels, and image paths are accumulated.
+  \item If inspector directions are present and the finding severity is Critical, the client delivers haptic warning feedback (\texttt{NotificationFeedbackType.Warning}) and speaks the directions aloud.
+  \item On completion, \texttt{/final\text{-}checklist} compiles the session into an executive summary with analytics (total items, pass count, fail count, unknown count, updated items, pending items) and generates a filled safety PDF via \texttt{pdfmaker.py}. The report screen displays these analytics, inspector notes, and individual finding cards with editable severity and score fields.
 \end{enumerate}
 
 \subsection{Visual Parts Identification}
 
-The visual identification pipeline translates raw images into specific catalog items:
-
 \begin{enumerate}[leftmargin=*, itemsep=2pt]
-  \item The operator captures an image of the damaged part.
-  \item The backend uses GPT 4o mini to extract physical characteristics, generating a standardized profile that includes geometry, material, and interface type.
-  \item This profile is vectorized and compared against a local JSON vector store containing catalog signatures.
-  \item A ranking algorithm selects the most probable matches, returning them to the client with confidence scores and procurement links.
+  \item The operator captures an image of the damaged part using \texttt{expo\text{-}image\text{-}picker}.
+  \item The \texttt{/part\text{-}pick} endpoint uses GPT 4o mini to extract a structured physical profile: geometry signature, material signature, color signature, condition assessment, interface type, subsystem context, distinctive features, and visual keywords.
+  \item This profile becomes a retrieval query against a local vector store built from \texttt{cat\_parts\_characteristics.jsonl}. Up to 240 candidates are retrieved.
+  \item An LLM full catalog selector ranks candidates and returns the top $k$ matches (default $k=3$) with similarity scores and fitment rationale.
+  \item The client displays the best match with part number, part name, category, short description, characteristics, and a direct ``Open Part Link'' action that opens the Cat dealer URL.
 \end{enumerate}
 
 \subsection{Acoustic Engine Analysis}
 
-To detect internal degradation, the system records sound directly from the engine:
-
 \begin{enumerate}[leftmargin=*, itemsep=2pt]
-  \item The client records a linear PCM audio sample of the operating engine.
-  \item The backend segments the audio into distinct processing windows.
-  \item Each window is mapped to a latent space using Contrastive Language Audio Pretraining models.
-  \item The system calculates the Euclidean distance between these embeddings and a baseline tensor representing healthy engine operation. High distance scores indicate mechanical anomalies.
+  \item The operator records a WAV clip. The client records at 48 kHz, 16 bit linear PCM on both iOS (\texttt{IOSOutputFormat.LINEARPCM}) and Android.
+  \item The \texttt{/engine} endpoint validates the RIFF/WAVE header and segments the clip into overlapping windows (default: 4s window, 2s hop).
+  \item Each window is embedded using CLAP (Contrastive Language Audio Pretraining, \texttt{laion/clap}).
+  \item Euclidean distance is computed between each window embedding and a baseline tensor (\texttt{baseline\_3066t.npz}) representing healthy engine idling.
+  \item Windows exceeding the novelty threshold are flagged. CLAP text prompts provide semantic descriptions of detected anomalies (e.g. ``deep metallic knocking sound'', ``diesel engine rattling'').
+  \item The client displays the verdict (ALL GOOD or ATTENTION NEEDED) with the top anomalous window description and elapsed inference time.
 \end{enumerate}
 
 \section{Models and Libraries}
 
-Table~\ref{tab:models} lists the foundational models and specialized libraries utilized in the application.
+Table~\ref{tab:models} lists the inference components.
 
-\begin{table*}[t]
+\begin{table}[H]
 \centering
-\small
-\begin{tabular}{@{}lp{10cm}@{}}
+\scriptsize
+\begin{tabular}{@{}lp{3.7cm}@{}}
 \toprule
 \textbf{Component} & \textbf{Role} \\
 \midrule
-Faster Whisper & Speech transcription optimized for edge deployment using CTranslate2 \\
-GPT 4o Vision & Primary adjudication of visual evidence against checklist criteria \\
-GPT 4o mini & Physical characteristic extraction and catalog candidate ranking \\
-Pass Fail CNN & Lightweight binary classifier for statistical hints \\
-CLAP Audio & Contrastive embeddings for acoustic anomaly detection \\
-NumPy and SciPy & Euclidean distance scoring and tensor manipulation \\
-PDF Maker & Programmatic generation of legacy compliance forms \\
+Faster Whisper (CTranslate2) & Transcription of operator narration, configurable model size and compute type \\
+GPT 4o Vision & Frame adjudication against dynamically generated checklist context \\
+GPT 4o mini & Physical characteristic extraction for part profiling; checklist item extraction from PDF manuals; LLM catalog ranking \\
+Pass/Fail CNN & Lightweight binary classifier providing statistical hints to the vision model \\
+CLAP (\texttt{laion/clap}) & Contrastive audio language embeddings for acoustic novelty detection \\
+NumPy / SciPy & Euclidean distance scoring against baseline acoustic tensors \\
+\texttt{pdfmaker.py} & Programmatic filling of Cat Inspect compatible safety PDF forms \\
 \bottomrule
 \end{tabular}
 \caption{AI models and processing libraries.}
 \label{tab:models}
-\end{table*}
+\end{table}
+
+\section{Competitive Landscape}
+
+Three categories of existing solutions address adjacent problems but none deliver CAugmenT's combination:
+
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Fleet telematics (Uptake, Cat VisionLink).} These platforms ingest sensor telemetry from connected assets and apply predictive analytics to schedule maintenance. They do not process images, operator speech, or acoustic recordings from a phone. They require proprietary hardware and connectivity infrastructure.
+  \item \textbf{Connected worker platforms (Augmentir, Makula).} These tools digitize work instructions, checklists, and field service dispatch. Some offer AI copilots for generating procedures from documents. However, they do not perform real time visual adjudication of machine components, do not transcribe operator narration for context, and do not output Cat Inspect formatted compliance documents.
+  \item \textbf{Cat AI Assistant.} Caterpillar's own AI Assistant answers questions from operation manuals, parts catalogs, and fleet data. It is currently deployed on web properties (parts.cat.com, Cat Central, VisionLink) with planned future in cab integration. It does not perform live camera based inspection, acoustic analysis, or automatic PDF report generation from field observations.
+\end{itemize}
+
+CAugmenT occupies the gap between these categories: an on device, multimodal inspection agent that produces Cat native compliance output and directly drives aftermarket part procurement.
+
+\section{Business Impact}
+
+CAugmenT maps directly to five measurable outcomes for Caterpillar:
+
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Inspection time.} Paper forms and manual data entry are eliminated. The operator narrates; the AI writes the report. A walkaround that previously required filling out forms after the fact now produces a completed Cat Inspect PDF in real time.
+  \item \textbf{Aftermarket revenue.} Every detected fault maps to a specific Cat part number with a dealer URL. One tap moves the operator from diagnosis to procurement. This converts field observations into aftermarket orders with no intermediary steps, directly supporting the \$28B services target.
+  \item \textbf{Safety incidents.} Real time spoken coaching delivers lockout/tagout procedures the moment a critical fault is detected. The operator receives haptic and audible warnings without taking their eyes off the equipment.
+  \item \textbf{Workforce scalability.} A junior operator using CAugmenT performs at the diagnostic level of an experienced mechanic. The application encodes the pattern recognition expertise that is retiring with the current workforce. New hires become effective inspectors from their first day on site.
+  \item \textbf{Compliance burden.} Cat Inspect compatible PDFs are generated automatically from AI inference. No manual form filling, no transcription errors, and every finding is timestamped with source evidence.
+\end{itemize}
 
 \section{Conclusion}
 
-CAugmenT provides a robust technical solution for equipment inspection. By integrating multimodal inference directly into the operational workflow, the system extracts greater diagnostic value from standard walkarounds. The combination of visual analysis, speech transcription, and acoustic anomaly detection establishes a comprehensive tool for proactive maintenance and efficient part procurement.
+CAugmenT delivers a complete inspection workflow that no single existing product provides. It captures three data modalities during a standard walkaround, adjudicates findings against equipment specific checklists, coaches the operator through critical safety procedures in real time, identifies replacement parts with exact catalog numbers, and compiles the session into a Cat Inspect compatible PDF. The system runs on standard mobile hardware, requires no proprietary sensors or connectivity infrastructure, and is immediately deployable across Caterpillar's 24 supported machine families. For Caterpillar, this means faster inspections, higher aftermarket conversion, fewer safety incidents, a scalable workforce, and compliance without paperwork.
 
 \end{document}
