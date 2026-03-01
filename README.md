@@ -7,6 +7,14 @@
 
 ---
 
+## 🚨 Critical Highlights
+
+- 🧠 **Offline-first on-device AI, not cloud-dependent demo logic.** Moondream + on-device TTS + local state keep inspections running in low-signal field conditions.
+- 📱 **A real iPhone/Android app, fully working today.** Live camera, narration, engine audio, AI adjudication, and report generation are already integrated end to end.
+- 🔥 **Multimodal depth beyond typical hackathon scope.** Vision + speech + acoustics run together, with a trained `ConstructionExpert` model augmenting OpenAI 4o reasoning.
+
+---
+
 ## What is CAugmenT in one sentence?
 
 CAugmenT is a working, ready to deploy iPhone/Android inspection application that sees what the camera sees, hears what the operator says, and listens to the engine, then converts those signals into Cat Inspect compatible reports, proactive replacement part recommendations, and direct aftermarket ordering actions.
