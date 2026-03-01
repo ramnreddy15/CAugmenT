@@ -882,29 +882,29 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   statusPillPass: {
-    borderColor: '#6ee7a0',
-    backgroundColor: 'rgba(110, 231, 160, 0.14)',
+    borderColor: '#E3CC66',
+    backgroundColor: 'rgba(227, 204, 102, 0.14)',
   },
   statusPillWarn: {
     borderColor: '#f4d03f',
     backgroundColor: 'rgba(244, 208, 63, 0.14)',
   },
   statusPillFail: {
-    borderColor: '#ff8a8a',
-    backgroundColor: 'rgba(255, 138, 138, 0.14)',
+    borderColor: '#B79B33',
+    backgroundColor: 'rgba(183, 155, 51, 0.14)',
   },
   statusPillNeutral: {
     borderColor: '#8a8a8a',
     backgroundColor: 'rgba(138, 138, 138, 0.14)',
   },
   statusPillTextPass: {
-    color: '#6ee7a0',
+    color: '#E3CC66',
   },
   statusPillTextWarn: {
     color: '#f4d03f',
   },
   statusPillTextFail: {
-    color: '#ff8a8a',
+    color: '#B79B33',
   },
   statusPillTextNeutral: {
     color: '#c8c8c8',

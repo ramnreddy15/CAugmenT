@@ -51,11 +51,11 @@ export default function ReportScreen({ navigation, route }) {
   const getSeverityColor = (severity) => {
     switch (severity) {
       case 'high':
-        return '#ff4444';
+      return '#B79B33';
       case 'medium':
-        return '#ffaa00';
+      return '#E3CC66';
       case 'low':
-        return '#00d4ff';
+      return '#FBFAF9';
       default:
         return '#888888';
     }
@@ -64,11 +64,11 @@ export default function ReportScreen({ navigation, route }) {
   const getStatusColor = (status) => {
     switch (status) {
       case 'needs_attention':
-        return '#ffaa00';
+      return '#E3CC66';
       case 'critical':
-        return '#ff4444';
+      return '#B79B33';
       case 'good':
-        return '#00ff88';
+      return '#FBFAF9';
       default:
         return '#888888';
     }
@@ -291,7 +291,7 @@ export default function ReportScreen({ navigation, route }) {
                         styles.fitmentBadge,
                         {
                           backgroundColor:
-                            part.fitment > 0.9 ? '#00ff88' : '#ffaa00',
+                            part.fitment > 0.9 ? '#FBFAF9' : '#E3CC66',
                         },
                       ]}
                     >
@@ -308,7 +308,7 @@ export default function ReportScreen({ navigation, route }) {
                       style={[
                         styles.partAvailability,
                         {
-                          color: part.availability === 'In Stock' ? '#00ff88' : '#ffaa00',
+                          color: part.availability === 'In Stock' ? '#FBFAF9' : '#E3CC66',
                         },
                       ]}
                     >

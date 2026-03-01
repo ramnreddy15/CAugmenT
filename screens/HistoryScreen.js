@@ -105,11 +105,11 @@ export default function HistoryScreen({ navigation }) {
 const getStatusColor = (status) => {
   switch (status) {
     case 'needs_attention':
-      return '#ffaa00';
+      return '#E3CC66';
     case 'critical':
-      return '#ff4444';
+      return '#B79B33';
     case 'good':
-      return '#00ff88';
+      return '#FBFAF9';
     default:
       return '#888888';
   }

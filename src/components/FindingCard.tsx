@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { AppButton } from '@/components/AppButton';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { findHydraulicPartForAnomaly } from '@/services/partsCatalog';
 import { Anomaly, Severity } from '@/types/inspection';
 
 const SEVERITY_OPTIONS: Severity[] = ['Unknown', 'Normal', 'Monitor', 'Critical'];
@@ -58,6 +59,7 @@ export const FindingCard = ({ anomaly, index, onSeverityChange, onScoreChange }:
           ? colors.accent
           : colors.red;
   const scoreLabel = typeof anomaly.score === 'number' ? `${anomaly.score}/100` : 'Unscored';
+  const matchedHydraulicPart = useMemo(() => findHydraulicPartForAnomaly(anomaly), [anomaly]);
 
   return (
     <Animated.View
@@ -102,6 +104,15 @@ export const FindingCard = ({ anomaly, index, onSeverityChange, onScoreChange }:
               <Text style={[styles.blockLabel, { color: colors.accent }]}>INSPECTOR DIRECTIONS</Text>
               <Text style={[styles.detailedDesc, { color: colors.text }]}>
                 {anomaly.inspectorDirections}
+              </Text>
+            </View>
+          ) : null}
+
+          {anomaly.audioTranscript ? (
+            <View style={[styles.descBlock, { backgroundColor: colors.bgRaised }]}>
+              <Text style={[styles.blockLabel, { color: colors.textMuted }]}>AUDIO EVIDENCE</Text>
+              <Text style={[styles.detailedDesc, { color: colors.textSoft }]}>
+                {anomaly.audioTranscript}
               </Text>
             </View>
           ) : null}
@@ -222,16 +233,43 @@ export const FindingCard = ({ anomaly, index, onSeverityChange, onScoreChange }:
             </View>
           </View>
 
-          {/* Order action for critical with part match */}
-          {critical && anomaly.partMatch && (
+          {(matchedHydraulicPart || anomaly.partMatch) && (
             <View style={styles.orderSection}>
               <View style={[styles.divider, { backgroundColor: colors.separator }]} />
-              <Text style={[styles.partText, { color: colors.textSoft }]}>
-                Suggested Part: #{anomaly.partMatch}
-              </Text>
+              {matchedHydraulicPart ? (
+                <>
+                  <Text style={[styles.partText, { color: colors.textSoft }]}>
+                    Suggested Hydraulic Part: #{matchedHydraulicPart.partNumber}
+                  </Text>
+                  <Text style={[styles.partMeta, { color: colors.textMuted }]}>
+                    {matchedHydraulicPart.description || 'No part description available.'}
+                  </Text>
+                  <Text style={[styles.partCitation, { color: colors.textMuted }]}>
+                    Source: {matchedHydraulicPart.source} (Hydraulic category)
+                  </Text>
+                </>
+              ) : (
+                <Text style={[styles.partText, { color: colors.textSoft }]}>
+                  Suggested Part: #{anomaly.partMatch}
+                </Text>
+              )}
               <AppButton
-                label={`Order from ${anomaly.dealer ?? 'Ziegler Cat'}`}
-                onPress={() => undefined}
+                label={
+                  matchedHydraulicPart
+                    ? `Order Part #${matchedHydraulicPart.partNumber}`
+                    : `Order from ${anomaly.dealer ?? 'Ziegler Cat'}`
+                }
+                compact
+                onPress={() => {
+                  if (matchedHydraulicPart?.url) {
+                    Linking.openURL(matchedHydraulicPart.url).catch(() => undefined);
+                    return;
+                  }
+                  if (anomaly.partMatch) {
+                    Linking.openURL(`https://parts.cat.com/en/catcorp/${encodeURIComponent(anomaly.partMatch)}`)
+                      .catch(() => undefined);
+                  }
+                }}
               />
             </View>
           )}
@@ -406,5 +444,14 @@ const styles = StyleSheet.create({
   partText: {
     fontSize: 14,
     fontWeight: '500',
+  },
+  partMeta: {
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  partCitation: {
+    fontSize: 11,
+    fontWeight: '600',
+    letterSpacing: 0.2,
   },
 });

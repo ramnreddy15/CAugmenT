@@ -7,7 +7,7 @@ import {
   Severity,
 } from '@/types/inspection';
 
-const API_BASE_URL = 'https://minute-tsunami-occur-cayman.trycloudflare.com';
+const API_BASE_URL = 'https://rogers-arbitrary-til-wrapped.trycloudflare.com';
 
 const nextId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -28,6 +28,7 @@ function apiResultToAnomaly(result: ApiInspectionResult, imageUri?: string): Ano
     severity,
     description: reason,
     detailedDescription: result.detailed_description,
+    audioTranscript: result.audio_transcript ?? null,
     recommendedAction:
       fillout?.recommended_action ??
       (severity === 'Normal' ? 'No action required' : 'Inspection recommended'),
@@ -193,12 +194,24 @@ export async function fetchFinalChecklist({
 export type AnalyzeFrameInput = {
   part: string;
   imageUri: string;
+  audioUri?: string;
+  transcribeMode?: 'fast-whisper' | 'openai-whisper';
+  whisperModel?: string;
+  whisperDevice?: 'auto' | 'cpu' | 'cuda';
+  whisperComputeType?: string;
+  openAiModel?: string;
   onFeedStep?: (entry: AiFeedEntry) => void;
 };
 
 export async function analyzeFrame({
   part,
   imageUri,
+  audioUri,
+  transcribeMode = 'fast-whisper',
+  whisperModel = 'base',
+  whisperDevice = 'auto',
+  whisperComputeType = 'int8',
+  openAiModel = 'gpt-4o-mini',
   onFeedStep,
 }: AnalyzeFrameInput): Promise<Anomaly | null> {
   onFeedStep?.({
@@ -216,6 +229,60 @@ export async function analyzeFrame({
   }
   const base64 = btoa(binary);
 
+  let audioPayload: Record<string, unknown> = {};
+  if (audioUri) {
+    const normalizedAudioPath = audioUri.startsWith('file://')
+      ? audioUri.slice('file://'.length)
+      : audioUri;
+    const ext = (audioUri.split('.').pop() || '').toLowerCase();
+    const audioMime =
+      ext === 'wav'
+        ? 'audio/wav'
+        : ext === 'm4a'
+          ? 'audio/mp4'
+          : ext === 'mp3'
+            ? 'audio/mpeg'
+            : ext === 'aac'
+              ? 'audio/aac'
+              : ext === 'caf'
+                ? 'audio/x-caf'
+                : 'application/octet-stream';
+
+    try {
+      const audioFile = new File(audioUri);
+      const audioBuffer = await audioFile.arrayBuffer();
+      const audioBytes = new Uint8Array(audioBuffer);
+      let audioBinary = '';
+      for (let i = 0; i < audioBytes.length; i++) {
+        audioBinary += String.fromCharCode(audioBytes[i]!);
+      }
+      const audioBase64 = btoa(audioBinary);
+
+      audioPayload = {
+        audio_path: normalizedAudioPath,
+        // Send inline audio to support remote backend deployments where device paths are not readable.
+        audio_data_url: `data:${audioMime};base64,${audioBase64}`,
+        transcribe_mode: transcribeMode,
+        whisper_model: whisperModel,
+        whisper_device: whisperDevice,
+        whisper_compute_type: whisperComputeType,
+      };
+    } catch {
+      audioPayload = {
+        audio_path: normalizedAudioPath,
+        transcribe_mode: transcribeMode,
+        whisper_model: whisperModel,
+        whisper_device: whisperDevice,
+        whisper_compute_type: whisperComputeType,
+      };
+      onFeedStep?.({
+        id: nextId(),
+        role: 'system',
+        text: 'Audio encoding failed; sending path-only audio payload.',
+      });
+    }
+  }
+
   onFeedStep?.({
     id: nextId(),
     role: 'system',
@@ -229,9 +296,10 @@ export async function analyzeFrame({
       part,
       image_path: imageUri,
       image_base64: base64,
+      ...audioPayload,
       similarity_threshold: 0.5,
       similarity_mode: 'below',
-      openai_model: 'gpt-4o',
+      openai_model: openAiModel,
       max_retries: 3,
     }),
   });
@@ -242,20 +310,33 @@ export async function analyzeFrame({
   }
 
   const result: ApiInspectionResult = await response.json();
+  const audioTranscript = typeof result.audio_transcript === 'string'
+    ? result.audio_transcript.trim()
+    : '';
+
+  if (audioTranscript) {
+    onFeedStep?.({
+      id: nextId(),
+      role: 'operator',
+      text: `Audio insight: "${audioTranscript}"`,
+    });
+  }
 
   if (result.status === 'UNKNOWN') {
     onFeedStep?.({
       id: nextId(),
       role: 'system',
-      text: `Frame skipped (duplicate / inconclusive)`,
+      text: `${result.checklist_item || 'Unknown check'}: UNKNOWN — keeping for inspector follow-up`,
     });
-    return null;
   }
 
   onFeedStep?.({
     id: nextId(),
     role: 'system',
-    text: `${result.checklist_item}: ${result.status === 'FAIL' ? '⚠️ ' : '✅ '}${result.reason}`,
+    text:
+      result.status === 'UNKNOWN'
+        ? `${result.checklist_item}: ⏺️ ${result.reason}`
+        : `${result.checklist_item}: ${result.status === 'FAIL' ? '⚠️ ' : '✅ '}${result.reason}`,
   });
 
   return apiResultToAnomaly(result, imageUri);

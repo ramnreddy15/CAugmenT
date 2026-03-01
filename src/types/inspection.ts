@@ -49,6 +49,7 @@ export type Anomaly = {
   severity: Severity;
   description: string;
   detailedDescription: string;
+  audioTranscript?: string | null;
   recommendedAction: string;
   reason: string;
   score: number | null;

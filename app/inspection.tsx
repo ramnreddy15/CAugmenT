@@ -11,7 +11,7 @@ import * as Haptics from 'expo-haptics';
 import * as Speech from 'expo-speech';
 import { Audio } from 'expo-av';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AiFeedPanel } from '@/components/AiFeedPanel';
@@ -20,13 +20,10 @@ import { AppScreen } from '@/components/AppScreen';
 import { Icon } from '@/components/Icon';
 import { VoiceOrb } from '@/components/VoiceOrb';
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { useAutoTorch } from '@/hooks/useAutoTorch';
 import { analyzeFrame, fetchFinalChecklist } from '@/services/inspectionApi';
 import { useInspectionStore } from '@/store/inspectionStore';
 import { Anomaly } from '@/types/inspection';
 
-const CAPTURE_INTERVAL_MS = 5000;
-const CAMERA_WARMUP_MS = 2000;
 const MIN_ZOOM = 0;
 const MAX_ZOOM = 1;
 
@@ -48,6 +45,7 @@ function computeReportFromAnomalies(anomalies: Anomaly[]): { overallStatus: 'Pas
 
 export default function Inspection() {
   const router = useRouter();
+  const isFocused = useIsFocused();
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
@@ -61,13 +59,12 @@ export default function Inspection() {
   const audioRef = useRef<Audio.Recording | null>(null);
   const manualTorch = useRef(false);
   const analyzingRef = useRef(false);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const frameCount = useRef(0);
   const mountedRef = useRef(true);
+  const recordingRef = useRef(false);
   const zoomRef = useRef(0);
   const pinchStartZoomRef = useRef(0);
   const focusResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const warmupRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const machine = useInspectionStore((s) => s.activeMachine);
   const feed = useInspectionStore((s) => s.feed);
@@ -84,15 +81,13 @@ export default function Inspection() {
     }).catch(() => {});
   }, []);
 
-  useAutoTorch({
-    cameraRef: cam,
-    enabled: !!permission?.granted && !manualTorch.current,
-    onTorchChange: setTorch,
-  });
-
   useEffect(() => {
     zoomRef.current = zoom;
   }, [zoom]);
+
+  useEffect(() => {
+    recordingRef.current = recording;
+  }, [recording]);
 
   useEffect(() => {
     return () => {
@@ -139,18 +134,47 @@ export default function Inspection() {
 
   const stopCaptureLoop = useCallback(() => {
     mountedRef.current = false;
-    if (warmupRef.current) {
-      clearTimeout(warmupRef.current);
-      warmupRef.current = null;
-    }
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
   }, []);
 
+  const startNarrationRecording = useCallback(async () => {
+    await Audio.setAudioModeAsync({
+      allowsRecordingIOS: true,
+      playsInSilentModeIOS: true,
+      shouldDuckAndroid: true,
+      playThroughEarpieceAndroid: false,
+    });
+    const { recording: rec } = await Audio.Recording.createAsync(
+      Audio.RecordingOptionsPresets.HIGH_QUALITY
+    );
+    audioRef.current = rec;
+    setRecording(true);
+    return rec;
+  }, []);
+
+  const spliceNarrationSegment = useCallback(async (): Promise<string | null> => {
+    if (!recordingRef.current || !audioRef.current) return null;
+    const current = audioRef.current;
+    let segmentUri: string | null = null;
+    try {
+      await current.stopAndUnloadAsync();
+      segmentUri = current.getURI() ?? null;
+    } catch {
+      segmentUri = null;
+    } finally {
+      audioRef.current = null;
+    }
+
+    try {
+      await startNarrationRecording();
+    } catch {
+      // Keep inspection running even if we fail to resume narration capture.
+      setRecording(false);
+    }
+    return segmentUri;
+  }, [startNarrationRecording]);
+
   const captureAndAnalyze = useCallback(async () => {
-    if (analyzingRef.current || !cam.current || !mountedRef.current || !machine) return;
+    if (analyzingRef.current || !cam.current || !mountedRef.current || !machine || !isFocused) return;
     analyzingRef.current = true;
     frameCount.current += 1;
     const frame = frameCount.current;
@@ -172,9 +196,19 @@ export default function Inspection() {
         return;
       }
 
+      const splicedAudioUri = await spliceNarrationSegment();
+      if (splicedAudioUri) {
+        push({
+          id: `${Date.now()}-audio-segment`,
+          role: 'system',
+          text: '🎙️ Narration segment captured for this frame',
+        });
+      }
+
       const anomaly = await analyzeFrame({
         part: machine.apiPart,
         imageUri: photo.uri,
+        audioUri: splicedAudioUri ?? undefined,
         onFeedStep: (entry) => {
           if (mountedRef.current) push(entry);
         },
@@ -197,10 +231,10 @@ export default function Inspection() {
         null;
 
       if (directionsText?.trim()) {
-        const wasRecording = !!audioRef.current;
+        const wasRecording = recordingRef.current;
         if (wasRecording) {
           try {
-            await audioRef.current!.stopAndUnloadAsync();
+            await audioRef.current?.stopAndUnloadAsync();
           } catch { /* ok */ }
           audioRef.current = null;
         }
@@ -213,16 +247,7 @@ export default function Inspection() {
         Speech.stop();
         const restoreRecording = () => {
           if (wasRecording && mountedRef.current) {
-            Audio.setAudioModeAsync({
-              allowsRecordingIOS: true,
-              playsInSilentModeIOS: true,
-              shouldDuckAndroid: true,
-              playThroughEarpieceAndroid: false,
-            })
-              .then(() => Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY))
-              .then(({ recording: rec }) => {
-                audioRef.current = rec;
-              })
+            startNarrationRecording()
               .catch(() => {});
           }
         };
@@ -255,29 +280,34 @@ export default function Inspection() {
     } finally {
       analyzingRef.current = false;
     }
-  }, [push, addAnomaly, machine]);
+  }, [push, addAnomaly, machine, spliceNarrationSegment, startNarrationRecording, isFocused]);
+
+  useEffect(() => {
+    if (isFocused) return;
+    stopCaptureLoop();
+    Speech.stop();
+    if (audioRef.current) {
+      audioRef.current.stopAndUnloadAsync().catch(() => undefined);
+      audioRef.current = null;
+    }
+    setRecording(false);
+    Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true }).catch(() => {});
+  }, [isFocused, stopCaptureLoop]);
 
   useFocusEffect(
     useCallback(() => {
       if (!permission?.granted || !machine) return () => {};
-      if (intervalRef.current || warmupRef.current) return () => stopCaptureLoop();
 
       mountedRef.current = true;
-      warmupRef.current = setTimeout(() => {
-        warmupRef.current = null;
-        if (!mountedRef.current) return;
-        setStatus('Scanning...');
-        push({
-          id: `${Date.now()}-init`,
-          role: 'system',
-          text: 'Auto-capture started — point camera at equipment',
-        });
-        captureAndAnalyze();
-        intervalRef.current = setInterval(captureAndAnalyze, CAPTURE_INTERVAL_MS);
-      }, CAMERA_WARMUP_MS);
+      setStatus('Ready to capture');
+      push({
+        id: `${Date.now()}-init`,
+        role: 'system',
+        text: 'Manual capture ready — tap CAPTURE to analyze a frame',
+      });
 
       return () => stopCaptureLoop();
-    }, [permission?.granted, machine, push, captureAndAnalyze, stopCaptureLoop])
+    }, [permission?.granted, machine, push, stopCaptureLoop])
   );
 
   // Cleanup audio on unmount
@@ -289,31 +319,27 @@ export default function Inspection() {
 
   const toggleRecording = useCallback(async () => {
     if (recording) {
-      setRecording(false);
       try {
         await audioRef.current?.stopAndUnloadAsync();
         await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
       } catch { /* already stopped */ }
       audioRef.current = null;
+      setRecording(false);
       push({ id: `${Date.now()}-mic`, role: 'operator', text: 'Narration stopped' });
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } else {
       try {
         const { granted } = await Audio.requestPermissionsAsync();
         if (!granted) return;
-        await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
-        const { recording: rec } = await Audio.Recording.createAsync(
-          Audio.RecordingOptionsPresets.HIGH_QUALITY
-        );
-        audioRef.current = rec;
-        setRecording(true);
+        await startNarrationRecording();
         push({ id: `${Date.now()}-mic`, role: 'operator', text: 'Narration started...' });
         await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       } catch {
+        setRecording(false);
         push({ id: `${Date.now()}-mic`, role: 'system', text: '⚠️ Mic unavailable' });
       }
     }
-  }, [recording, push]);
+  }, [recording, push, startNarrationRecording]);
 
   const finishInspection = useCallback(async () => {
     Speech.stop();
@@ -416,13 +442,14 @@ export default function Inspection() {
   }
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.bg }]}>
+    <View style={[styles.root, { backgroundColor: '#000000' }]}>
       <GestureDetector gesture={cameraGesture}>
         <View style={StyleSheet.absoluteFill}>
           <CameraView
             ref={cam}
             style={StyleSheet.absoluteFill}
             facing="back"
+            active={isFocused}
             enableTorch={torch}
             zoom={zoom}
             autofocus={focusMode}
@@ -443,7 +470,7 @@ export default function Inspection() {
         </View>
       </GestureDetector>
 
-      <View style={[styles.top, { paddingTop: insets.top + 8, backgroundColor: colors.glass }]}>
+      <View style={[styles.top, { paddingTop: insets.top + 8, backgroundColor: 'rgba(0,0,0,0.58)' }]}>
         <Pressable onPress={() => router.back()} hitSlop={16}>
           <Text style={styles.cancel}>Cancel</Text>
         </Pressable>
@@ -460,7 +487,7 @@ export default function Inspection() {
       <View
         style={[
           styles.zoomWrap,
-          { right: 14, bottom: insets.bottom + 92, backgroundColor: colors.glassHeavy },
+          { right: 14, bottom: insets.bottom + 92, backgroundColor: 'rgba(0,0,0,0.72)' },
         ]}
       >
         <Pressable
@@ -480,7 +507,7 @@ export default function Inspection() {
         </Pressable>
       </View>
 
-      <View style={[styles.bar, { paddingBottom: insets.bottom + 12, backgroundColor: colors.glassHeavy }]}>
+      <View style={[styles.bar, { paddingBottom: insets.bottom + 12, backgroundColor: 'rgba(0,0,0,0.82)' }]}>
         <Pressable
           style={[styles.sideBtn, torch && { backgroundColor: 'rgba(255,255,255,0.12)' }]}
           onPress={() => {
@@ -493,6 +520,13 @@ export default function Inspection() {
 
         <Pressable onPress={toggleRecording}>
           <VoiceOrb active={recording} />
+        </Pressable>
+
+        <Pressable
+          style={[styles.captureBtn, { borderColor: colors.accent, backgroundColor: colors.accent }]}
+          onPress={captureAndAnalyze}
+        >
+          <Text style={[styles.captureBtnText, { color: '#000000' }]}>CAPTURE</Text>
         </Pressable>
 
         <Pressable style={styles.sideBtn} onPress={finishInspection}>
@@ -585,6 +619,19 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  captureBtn: {
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    paddingHorizontal: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  captureBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   empty: {
     flex: 1,

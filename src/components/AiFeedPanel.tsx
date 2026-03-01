@@ -31,7 +31,7 @@ export const AiFeedPanel = ({ entries, status }: Props) => {
   return (
     <View style={styles.container}>
       {/* Circle button */}
-      <Pressable onPress={toggle} style={[styles.circle, { backgroundColor: colors.glassHeavy }]}>
+      <Pressable onPress={toggle} style={[styles.circle, { backgroundColor: '#000000' }]}>
         <View style={[styles.dot, { backgroundColor: count > 0 ? colors.accent : colors.textMuted }]} />
         {count > 0 && (
           <View style={[styles.badge, { backgroundColor: colors.accent }]}>
@@ -45,12 +45,12 @@ export const AiFeedPanel = ({ entries, status }: Props) => {
         <Animated.View
           entering={FadeIn.duration(200)}
           exiting={FadeOut.duration(150)}
-          style={[styles.panel, { backgroundColor: colors.glassHeavy }]}
+          style={[styles.panel, { backgroundColor: '#000000' }]}
         >
           <View style={styles.panelHeader}>
-            <Text style={[styles.panelTitle, { color: colors.accent }]}>Activity Log</Text>
+            <Text style={[styles.panelTitle, { color: '#FFFFFF' }]}>Activity Log</Text>
             <Pressable onPress={toggle} hitSlop={12}>
-              <Text style={[styles.closeBtn, { color: colors.textMuted }]}>Close</Text>
+              <Text style={[styles.closeBtn, { color: '#FFFFFF' }]}>Close</Text>
             </Pressable>
           </View>
           <ScrollView
@@ -59,7 +59,7 @@ export const AiFeedPanel = ({ entries, status }: Props) => {
             style={styles.scroll}
           >
             {count === 0 ? (
-              <Text style={[styles.emptyText, { color: colors.textMuted }]}>
+              <Text style={[styles.emptyText, { color: '#FFFFFF' }]}>
                 No activity yet
               </Text>
             ) : (
@@ -69,8 +69,8 @@ export const AiFeedPanel = ({ entries, status }: Props) => {
                   style={[
                     styles.line,
                     e.role === 'operator'
-                      ? { color: 'rgba(255,255,255,0.7)', fontStyle: 'italic' }
-                      : { color: 'rgba(255,255,255,0.85)' },
+                      ? { color: '#FFFFFF', fontStyle: 'italic' }
+                      : { color: '#FFFFFF' },
                   ]}
                 >
                   {e.text}
@@ -122,6 +122,8 @@ const styles = StyleSheet.create({
     padding: 14,
     width: 280,
     maxHeight: 220,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
   },
   panelHeader: {
     flexDirection: 'row',

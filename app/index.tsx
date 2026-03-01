@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
@@ -112,7 +112,11 @@ export default function Home() {
   return (
     <AppScreen>
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.text }]}>EagleZero</Text>
+        <Image
+          source={require('../cat.png')}
+          style={styles.logo}
+          resizeMode="contain"
+        />
         <Text style={[styles.subtitle, { color: colors.textSoft }]}>
           Select a machine to inspect
         </Text>
@@ -175,16 +179,17 @@ const styles = StyleSheet.create({
   header: {
     paddingTop: 12,
     paddingBottom: 20,
+    alignItems: 'center',
   },
-  title: {
-    fontSize: 34,
-    fontWeight: '700',
-    letterSpacing: 0.35,
+  logo: {
+    width: 150,
+    height: 42,
   },
   subtitle: {
     marginTop: 4,
     fontSize: 15,
     fontWeight: '400',
+    textAlign: 'center',
   },
   searchWrap: {
     flexDirection: 'row',

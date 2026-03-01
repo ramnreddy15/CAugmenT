@@ -29,18 +29,9 @@ export const AppButton = ({
   const off = disabled || loading;
 
   const bg =
-    variant === 'primary'
-      ? colors.accent
-      : variant === 'danger'
-        ? colors.red
-        : colors.card;
+    colors.accent;
 
-  const fg =
-    variant === 'primary'
-      ? '#000000'
-      : variant === 'danger'
-        ? '#FFFFFF'
-        : colors.text;
+  const fg = '#000000';
 
   return (
     <Animated.View style={animatedStyle}>

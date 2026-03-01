@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -8,
     right: -8,
-    backgroundColor: '#ff4444',
+    backgroundColor: '#B79B33',
     width: 24,
     height: 24,
     borderRadius: 12,
