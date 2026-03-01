@@ -238,24 +238,12 @@ The system separates concerns between a mobile client for data collection and a 
   node[lbl, right] {Compiled State}
   (pdf.north);
 
-%% -------------------------------------------------------
-%% FEEDBACK LOOP — PDF  ->  ConstructionExpert (retrain)
-%% Routed around the right edge of the Inference Pipeline
-%% group so it does not cross other arrows.
-%% -------------------------------------------------------
-\draw[darr, blue!60!black]
-  (pdf.east)
-  -| ($(models.east) + (0.55, 0)$)
-  |- (cst.east)
-  node[lbl, pos=0.58, align=center, text width=2.4cm] {Validated Inspection Data\\(Quarterly Retrain)};
-
 \end{tikzpicture}
 \caption{CAugmenT system architecture. The mobile client streams media to the
 FastAPI gateway, which dispatches requests to five inference subsystems via a
 shared bus. Results flow back as structured JSON to update local device state and
 trigger spoken coaching. The final report compiles into a Cat Inspect compatible
-PDF. Validated inspection data feeds back quarterly into retraining of the
-ConstructionExpert model (dashed blue arrow).}
+PDF.}
 \label{fig:architecture}
 \end{figure*}
 
@@ -311,53 +299,143 @@ Figure~\ref{fig:offline-flow} documents runtime behavior during low or absent co
 
 \begin{figure*}[t]
 \centering
-\resizebox{0.96\textwidth}{!}{
 \begin{tikzpicture}[
-  node distance=0.45cm,
-  box/.style={rectangle, draw, rounded corners=3pt, align=center, minimum width=0.86\columnwidth, minimum height=0.62cm, line width=0.5pt},
-  decision/.style={diamond, draw, align=center, aspect=2.1, inner sep=1.2pt, line width=0.5pt},
+  node distance=0.5cm,
+  %% A full-width box (used for most nodes)
+  box/.style={
+    rectangle, draw, rounded corners=3pt,
+    align=center,
+    minimum width=0.82\columnwidth, minimum height=0.65cm,
+    line width=0.5pt
+  },
+  %% Narrow side-branch boxes (error / success variants)
+  sbox/.style={
+    rectangle, draw, rounded corners=3pt,
+    align=center,
+    minimum width=0.36\columnwidth, minimum height=0.65cm,
+    line width=0.5pt
+  },
+  decision/.style={
+    diamond, draw, align=center,
+    aspect=2.2, inner sep=1.5pt, line width=0.5pt
+  },
   arr/.style={-{Latex[length=2.1mm]}, line width=0.5pt},
   lbl/.style={font=\scriptsize},
   font=\scriptsize
 ]
-\node[box, fill=blue!10] (setup) {Select Machine Family};
-\node[box, fill=blue!10, below=of setup] (gen) {Call \texttt{/generate\_checklist}};
-\node[decision, below=0.6cm of gen] (genok) {API\\reachable?};
-\node[box, fill=red!10, below left=0.85cm and 1.0cm of genok] (genfail) {Show setup error \\ stay on setup screen};
-\node[box, fill=green!10, below right=0.85cm and 1.0cm of genok] (start) {Start inspection session};
 
-\node[box, fill=yellow!12, below=1.0cm of start] (capture) {Capture frame + splice narration segment \\ (\texttt{expo-camera} + \texttt{expo-av})};
+%% ================================================================
+%% MAIN (centre) SPINE — everything is laid out top-to-bottom
+%% ================================================================
+
+\node[box, fill=blue!10]  (setup)    {Select Machine Family};
+\node[box, fill=blue!10,  below=of setup]   (gen)      {Call \texttt{/generate\_checklist}};
+\node[decision,           below=0.65cm of gen]  (genok)    {API\\reachable?};
+
+%% --- Branch nodes for genok ---
+%% Placed LEFT / RIGHT relative to the decision diamond
+\node[sbox, fill=red!10,
+      right=0.5cm of genok,  yshift=-1.5cm]  (genfail)
+      {Show setup error\\stay on setup screen};
+
+\node[sbox, fill=green!10,
+      left=0.5cm  of genok,  yshift=-1.5cm]  (start)
+      {Start inspection session};
+
+%% Continue main spine below genok — anchor below start (the "Yes" branch)
+\node[box, fill=yellow!12,
+      below=3.0cm of genok]                  (capture)
+      {Capture frame + splice narration segment\\
+       (\texttt{expo-camera} + \texttt{expo-av})};
+
 \node[box, fill=yellow!12, below=of capture] (imageapi) {Call \texttt{/image}};
-\node[decision, below=0.6cm of imageapi] (imgok) {Response\\ok?};
-\node[box, fill=green!10, below right=0.85cm and 1.0cm of imgok] (imgsuccess) {Add anomaly to Zustand report \\ run haptics/TTS guidance if needed};
-\node[box, fill=orange!12, below left=0.85cm and 1.0cm of imgok] (imgfail) {Push warning to AI feed \\ keep session active};
+\node[decision, below=0.65cm of imageapi]    (imgok)    {Response\\ok?};
 
-\node[box, fill=blue!10, below=1.0cm of imgsuccess] (finish) {Finish inspection \\ call \texttt{/final-checklist}};
-\node[decision, below=0.6cm of finish] (finalok) {Response\\ok?};
-\node[box, fill=green!10, below right=0.85cm and 1.0cm of finalok] (reportsuccess) {Merge final checklist \\ open report screen};
-\node[box, fill=orange!12, below left=0.85cm and 1.0cm of finalok] (reportfail) {Show ``Final checklist unavailable'' \\ remain in session};
+%% --- Branch nodes for imgok ---
+\node[sbox, fill=orange!12,
+      right=0.5cm of imgok,  yshift=-1.5cm]  (imgfail)
+      {Push warning to AI feed\\keep session active};
 
-\draw[arr] (setup) -- (gen);
-\draw[arr] (gen) -- (genok);
-\draw[arr] (genok) -- node[lbl, left] {No} (genfail);
-\draw[arr] (genok) -- node[lbl, right] {Yes} (start);
-\draw[arr] (start) -- (capture);
+\node[sbox, fill=green!10,
+      left=0.5cm  of imgok,  yshift=-1.5cm]  (imgsuccess)
+      {Add anomaly to Zustand report\\run haptics/TTS if needed};
+
+%% Continue main spine
+\node[box, fill=blue!10,
+      below=3.0cm of imgok]                  (finish)
+      {Finish inspection — call \texttt{/final-checklist}};
+
+\node[decision, below=0.65cm of finish]      (finalok)  {Response\\ok?};
+
+%% --- Branch nodes for finalok ---
+\node[sbox, fill=orange!12,
+      right=0.5cm of finalok, yshift=-1.5cm] (reportfail)
+      {Show ``Final checklist unavailable''\\remain in session};
+
+\node[sbox, fill=green!10,
+      left=0.5cm  of finalok, yshift=-1.5cm] (reportsuccess)
+      {Merge final checklist\\open report screen};
+
+%% Footer note — full width, centred on the page
+\node[box, fill=gray!10,
+      below=3.0cm of finalok]                (localnote)
+      {\textbf{On-device systems active throughout:} camera capture,
+       microphone recording, text-to-speech playback,\\
+       haptic feedback, and local Zustand inspection state.};
+
+%% ================================================================
+%% ARROWS — main spine
+%% ================================================================
+\draw[arr] (setup)   -- (gen);
+\draw[arr] (gen)     -- (genok);
 \draw[arr] (capture) -- (imageapi);
-\draw[arr] (imageapi) -- (imgok);
-\draw[arr] (imgok) -- node[lbl, right] {Yes} (imgsuccess);
-\draw[arr] (imgok) -- node[lbl, left] {No} (imgfail);
-\draw[arr] (imgsuccess) -- (finish);
-\draw[arr] (finish) -- (finalok);
-\draw[arr] (finalok) -- node[lbl, right] {Yes} (reportsuccess);
-\draw[arr] (finalok) -- node[lbl, left] {No} (reportfail);
-\draw[arr, dashed] (imgfail.east) -| ($(capture.west) + (0,0.18)$);
+\draw[arr] (imageapi)-- (imgok);
+\draw[arr] (finish)  -- (finalok);
 
-\node[box, fill=gray!10, below=1.0cm of reportfail, minimum width=0.86\columnwidth] (localnote) {
-\textbf{On-device systems active throughout:} camera capture, microphone recording, text-to-speech playback, haptic feedback, and local Zustand inspection state.
-};
+%% ================================================================
+%% ARROWS — genok branches
+%% ================================================================
+% Yes  → start (left branch)
+\draw[arr] (genok.west) -| node[lbl, near start, above] {Yes} (start.north);
+% No   → genfail (right branch)
+\draw[arr] (genok.east) -| node[lbl, near start, above] {No}  (genfail.north);
+% start rejoins main spine at capture
+\draw[arr] (start.south) |- (capture.west);
+
+%% ================================================================
+%% ARROWS — imgok branches
+%% ================================================================
+% Yes  → imgsuccess (left branch)
+\draw[arr] (imgok.west) -| node[lbl, near start, above] {Yes} (imgsuccess.north);
+% No   → imgfail (right branch)
+\draw[arr] (imgok.east) -| node[lbl, near start, above] {No}  (imgfail.north);
+% imgsuccess rejoins main spine at finish
+\draw[arr] (imgsuccess.south) |- (finish.west);
+
+%% imgfail loops back to capture (retry on next user action)
+%% Route: go further right, then up, then re-enter capture from the right
+\draw[arr, dashed]
+  (imgfail.east)
+  -- ++(0.6, 0)
+  |- (capture.east)
+  node[lbl, pos=0.22, right] {retry};
+
+%% ================================================================
+%% ARROWS — finalok branches
+%% ================================================================
+% Yes  → reportsuccess (left branch)
+\draw[arr] (finalok.west) -| node[lbl, near start, above] {Yes} (reportsuccess.north);
+% No   → reportfail (right branch)
+\draw[arr] (finalok.east) -| node[lbl, near start, above] {No}  (reportfail.north);
+
+%% Both terminal branches point down to the footer note
+\draw[arr] (reportsuccess.south) |- (localnote.west);
+\draw[arr] (reportfail.south)    |- (localnote.east);
+
 \end{tikzpicture}
-}
-\caption{Offline runtime behavior in the current implementation. Local capture and UI systems continue during network failures; API-dependent inference steps retry on the next user action.}
+\caption{Offline runtime behaviour in the current implementation. Local capture
+and UI systems continue during network failures; API-dependent inference steps
+retry on the next user action.}
 \label{fig:offline-flow}
 \end{figure*}
 
