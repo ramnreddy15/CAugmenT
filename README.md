@@ -9,9 +9,11 @@
 
 ## 🚨 Critical Highlights
 
-- 🧠 **Offline-first on-device AI, not cloud-dependent demo logic.** Moondream + on-device TTS + local state keep inspections running in low-signal field conditions.
-- 📱 **A real iPhone/Android app, fully working today.** Live camera, narration, engine audio, AI adjudication, and report generation are already integrated end to end.
-- 🔥 **Multimodal depth beyond typical hackathon scope.** Vision + speech + acoustics run together, with a trained `ConstructionExpert` model augmenting OpenAI 4o reasoning.
+- **Offline-first on-device AI, not cloud-dependent demo logic.** Moondream + on-device TTS + local state keep inspections running in low-signal field conditions.
+
+- **A real iPhone/Android app, fully working today.** Live camera, narration, engine audio, AI adjudication, and report generation are already integrated end to end.
+
+- **Multimodal depth beyond typical hackathon scope.** Vision + speech + acoustics run together, with a trained `ConstructionExpert` model augmenting OpenAI 4o reasoning.
 
 ---
 
@@ -26,6 +28,8 @@ CAugmenT is a working, ready to deploy iPhone/Android inspection application tha
 CAugmenT is built to run fully offline in extreme field conditions. If connectivity drops on a remote mine site, inside a maintenance bay, or in a low signal yard, inspections continue end to end on device: capture, narration guidance, analysis, and operator feedback.
 
 Offline capability is not a fallback mode here, it is a core architecture choice across the stack. On-device components including Moondream powered vision utilities and on-device text-to-speech keep the workflow operational when network dependent systems fail. This is a critical reliability advantage for real world Caterpillar deployment environments.
+
+The repo includes a local agent harness in `agent/test_moondream_local.py` that queries a local Moondream Station endpoint (`http://127.0.0.1:2021/v1`), providing concrete validation for local inference pathways.
 
 ---
 

@@ -247,11 +247,7 @@ The system separates concerns between a mobile client for data collection and a 
   (pdf.east)
   -| ($(models.east) + (0.55, 0)$)
   |- (cst.east)
-  node[lbl, midway, right=4pt] {%
-    \begin{tabular}{c}
-      Validated Inspection\\
-      Data (Quarterly Retrain)
-    \end{tabular}};
+  node[lbl, pos=0.58, align=center, text width=2.4cm] {Validated Inspection Data\\(Quarterly Retrain)};
 
 \end{tikzpicture}
 \caption{CAugmenT system architecture. The mobile client streams media to the
@@ -261,6 +257,108 @@ trigger spoken coaching. The final report compiles into a Cat Inspect compatible
 PDF. Validated inspection data feeds back quarterly into retraining of the
 ConstructionExpert model (dashed blue arrow).}
 \label{fig:architecture}
+\end{figure*}
+
+\subsection{ConstructionExpert Model Architecture}
+
+Figure~\ref{fig:constructionexpert} summarizes the implemented \texttt{ConstructionExpert} network used as the construction domain expert model.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\columnwidth}{!}{
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  box/.style={rectangle, draw, rounded corners=3pt, align=center, minimum width=0.86\columnwidth, minimum height=0.62cm, line width=0.5pt},
+  side/.style={rectangle, draw, rounded corners=3pt, align=left, minimum width=0.86\columnwidth, line width=0.5pt},
+  arr/.style={-{Latex[length=2.1mm]}, line width=0.5pt},
+  font=\scriptsize
+]
+\node[box, fill=blue!10] (input) {Input Image \\ \texttt{(3 x H x W)}};
+\node[box, fill=green!10, below=of input] (b1) {ConvAttnBlock b1 \\ \texttt{3 -> 32}};
+\node[box, fill=green!10, below=of b1] (b2) {ConvAttnBlock b2 \\ \texttt{32 -> 64}};
+\node[box, fill=green!10, below=of b2] (b3) {ConvAttnBlock b3 \\ \texttt{64 -> 128}};
+\node[box, fill=green!10, below=of b3] (b4) {ConvAttnBlock b4 \\ \texttt{128 -> 256}};
+\node[box, fill=orange!12, below=of b4] (flat) {Flatten Feature Tensor};
+\node[box, fill=yellow!14, below=of flat] (fc1) {Linear + ReLU \\ \texttt{flat\_size -> 512}};
+\node[box, fill=yellow!14, below=of fc1] (fc2) {Linear + ReLU \\ \texttt{512 -> 128}};
+\node[box, fill=red!10, below=of fc2] (out) {Output Logits \\ \texttt{128 -> num\_classes}};
+
+\draw[arr] (input) -- (b1);
+\draw[arr] (b1) -- (b2);
+\draw[arr] (b2) -- (b3);
+\draw[arr] (b3) -- (b4);
+\draw[arr] (b4) -- (flat);
+\draw[arr] (flat) -- (fc1);
+\draw[arr] (fc1) -- (fc2);
+\draw[arr] (fc2) -- (out);
+
+\node[side, fill=gray!10, below=0.55cm of out] (blockdetail) {
+\textbf{ConvAttnBlock internal structure:} \\
+\texttt{Conv3x3 -> BN -> ReLU} \\
+\texttt{-> Conv3x3 -> BN -> ReLU} \\
+\texttt{-> CBAM -> MaxPool2d(2)} \\
+\textbf{CBAM composition:} ChannelAttention (avg/max pooling + MLP gating) then SpatialAttention (\texttt{7x7} conv over pooled channel maps).
+};
+\end{tikzpicture}
+}
+\caption{\texttt{ConstructionExpert} architecture derived directly from the implemented PyTorch module.}
+\label{fig:constructionexpert}
+\end{figure}
+
+\subsection{Offline Runtime Flow}
+
+Figure~\ref{fig:offline-flow} documents runtime behavior during low or absent connectivity using the current inspection setup, capture, and API client modules.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.96\textwidth}{!}{
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  box/.style={rectangle, draw, rounded corners=3pt, align=center, minimum width=0.86\columnwidth, minimum height=0.62cm, line width=0.5pt},
+  decision/.style={diamond, draw, align=center, aspect=2.1, inner sep=1.2pt, line width=0.5pt},
+  arr/.style={-{Latex[length=2.1mm]}, line width=0.5pt},
+  lbl/.style={font=\scriptsize},
+  font=\scriptsize
+]
+\node[box, fill=blue!10] (setup) {Select Machine Family};
+\node[box, fill=blue!10, below=of setup] (gen) {Call \texttt{/generate\_checklist}};
+\node[decision, below=0.6cm of gen] (genok) {API\\reachable?};
+\node[box, fill=red!10, below left=0.85cm and 1.0cm of genok] (genfail) {Show setup error \\ stay on setup screen};
+\node[box, fill=green!10, below right=0.85cm and 1.0cm of genok] (start) {Start inspection session};
+
+\node[box, fill=yellow!12, below=1.0cm of start] (capture) {Capture frame + splice narration segment \\ (\texttt{expo-camera} + \texttt{expo-av})};
+\node[box, fill=yellow!12, below=of capture] (imageapi) {Call \texttt{/image}};
+\node[decision, below=0.6cm of imageapi] (imgok) {Response\\ok?};
+\node[box, fill=green!10, below right=0.85cm and 1.0cm of imgok] (imgsuccess) {Add anomaly to Zustand report \\ run haptics/TTS guidance if needed};
+\node[box, fill=orange!12, below left=0.85cm and 1.0cm of imgok] (imgfail) {Push warning to AI feed \\ keep session active};
+
+\node[box, fill=blue!10, below=1.0cm of imgsuccess] (finish) {Finish inspection \\ call \texttt{/final-checklist}};
+\node[decision, below=0.6cm of finish] (finalok) {Response\\ok?};
+\node[box, fill=green!10, below right=0.85cm and 1.0cm of finalok] (reportsuccess) {Merge final checklist \\ open report screen};
+\node[box, fill=orange!12, below left=0.85cm and 1.0cm of finalok] (reportfail) {Show ``Final checklist unavailable'' \\ remain in session};
+
+\draw[arr] (setup) -- (gen);
+\draw[arr] (gen) -- (genok);
+\draw[arr] (genok) -- node[lbl, left] {No} (genfail);
+\draw[arr] (genok) -- node[lbl, right] {Yes} (start);
+\draw[arr] (start) -- (capture);
+\draw[arr] (capture) -- (imageapi);
+\draw[arr] (imageapi) -- (imgok);
+\draw[arr] (imgok) -- node[lbl, right] {Yes} (imgsuccess);
+\draw[arr] (imgok) -- node[lbl, left] {No} (imgfail);
+\draw[arr] (imgsuccess) -- (finish);
+\draw[arr] (finish) -- (finalok);
+\draw[arr] (finalok) -- node[lbl, right] {Yes} (reportsuccess);
+\draw[arr] (finalok) -- node[lbl, left] {No} (reportfail);
+\draw[arr, dashed] (imgfail.east) -| ($(capture.west) + (0,0.18)$);
+
+\node[box, fill=gray!10, below=1.0cm of reportfail, minimum width=0.86\columnwidth] (localnote) {
+\textbf{On-device systems active throughout:} camera capture, microphone recording, text-to-speech playback, haptic feedback, and local Zustand inspection state.
+};
+\end{tikzpicture}
+}
+\caption{Offline runtime behavior in the current implementation. Local capture and UI systems continue during network failures; API-dependent inference steps retry on the next user action.}
+\label{fig:offline-flow}
 \end{figure*}
 
 \subsection{Mobile Client}
@@ -378,6 +476,8 @@ CAugmenT occupies the gap between these categories: an on device, multimodal ins
 \section{The Data Flywheel: ConstructionExpert}
 
 The inference pipeline includes a custom construction transformer named \texttt{ConstructionExpert}, built for heavy equipment inspection. Unlike the general purpose GPT 4o models that provide broad reasoning, this model is trained exclusively on construction and heavy equipment imagery. Architecturally, it uses channel attention, spatial attention, and four ConvAttn feature stages (32, 64, 128, 256 channels) before a compact classification head. Initial training data combines provided inspection images, state of the art Google diffusion generated variants, and traditional augmentation transforms. Its role is to provide a domain expert signal that supplements general purpose adjudication.
+
+For local deployment validation, the repository includes \texttt{agent/test\_moondream\_local.py}, a CLI harness that queries a local Moondream Station endpoint (\texttt{http://127.0.0.1:2021/v1}) and verifies local vision inference connectivity.
 
 \subsection{How the Data Moat Forms}
 
