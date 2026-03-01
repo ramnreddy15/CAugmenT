@@ -5,6 +5,10 @@
   <p><em>HackIL 2026 Caterpillar Challenge | Raghav Tirumale, Ram Reddy, Neil Deo, Ved Vyas</em></p>
 </div>
 
+<div align="center">
+  <img src="./app_demo_imgs/main.jpeg" alt="CAugmenT App Overview" width="800"/>
+</div>
+
 ---
 
 ## Critical Highlights
@@ -68,16 +72,16 @@ No. We use a strictly <strong>event-driven</strong> architecture. We don't run c
 The operator narrates while capturing frames. The client splices audio so each frame pairs exactly with its narration segment. The backend transcribes, computes a pass/fail statistical hint via a lightweight CNN, and evaluates the frame/transcript against machine-specific checklist context. If a safety issue is detected, the app pauses and speaks lockout/tagout guidance. The final session compiles into a **Cat Inspect-compatible PDF**.
 
 <div align="center">
-  <img src="./img/hydraulic_hose_failure.png" alt="Hydraulic Hose Failure Detection" width="700"/>
+  <img src="./app_demo_imgs/inspection.jpg" alt="Multimodal Inspection" width="700"/>
   <br>
-  <em>Example: AI-adjudicated hydraulic hose failure with structured PASS/FAIL output and recommended action.</em>
+  <em>Multimodal Inspection: Live camera capture with AI adjudication and real-time inspection status.</em>
 </div>
 
 ### 2. Visual Parts Picker
 The operator captures a damaged component. A physical profile (geometry, material, color, condition, interface type) is extracted. This queries a vector store of Caterpillar parts, retrieving up to 240 candidates. An LLM ranker surfaces the top matches with fitment rationale and direct dealer links -- moving from detection to ordering in one tap.
 
 <div align="center">
-  <img src="./img/part_picker_screen.jpg" alt="Visual Parts Picker" width="300"/>
+  <img src="./app_demo_imgs/partpicker.jpeg" alt="Visual Parts Picker" width="700"/>
   <br>
   <em>Parts Picker: Capture a damaged component and receive ranked Cat part matches with dealer links.</em>
 </div>
@@ -86,7 +90,7 @@ The operator captures a damaged component. A physical profile (geometry, materia
 The operator records a high-fidelity WAV clip of a running engine. The backend windows the signal, embeds it with CLAP, and calculates Euclidean distance against a healthy baseline tensor. Anomalies (e.g., metallic knocking) are flagged with semantic text prompts, catching degradation that visual inspections miss.
 
 <div align="center">
-  <img src="./img/engine_analyzer_screen.jpg" alt="Engine Acoustic Analyzer" width="300"/>
+  <img src="./app_demo_imgs/engine.jpeg" alt="Engine Acoustic Analyzer" width="700"/>
   <br>
   <em>Engine Analyzer: Record engine audio and receive CLAP-based anomaly detection results.</em>
 </div>
