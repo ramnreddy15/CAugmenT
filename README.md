@@ -1,62 +1,95 @@
 <div align="center">
   <img src="./eaglezero_logo.png" alt="EagleZero Logo" width="250"/>
-  <h1>Cat Omni-Inspect (EagleZero)</h1>
+  <h1>Cat Omni-Inspect (Project EagleZero)</h1>
   <p><strong>Transforming routine visual inspections into predictive maintenance and aftermarket revenue.</strong></p>
 </div>
 
 ---
 
-## 🏭 The Strategic Context: Caterpillar 2026
+## 1. Executive Summary & The Vision
+Caterpillar is navigating a pivotal macroeconomic shift. To win in 2026 and beyond, solutions must address the evolving workforce, aggressive service revenue goals, and the zero-tolerance policy for unplanned downtime. 
 
-Caterpillar is navigating a pivotal macroeconomic shift. To win in 2026 and beyond, solutions must address three critical business pillars:
-
-1. **The "Silver Tsunami" (The Skills Gap):** Master mechanics with 30 years of experience are retiring, leaving junior operators on the front lines.
-2. **The $28 Billion Services Goal:** Growth relies on doubling aftermarket parts, maintenance, and digital subscriptions—every detected anomaly is an upsell opportunity.
-3. **Zero Unplanned Downtime:** For mining and construction customers, reactive maintenance costs millions per hour. Uptime is the ultimate metric.
-
-## 🚀 The Solution: EagleZero
-
-**EagleZero is an "Expertise Multiplier."** It is not a digitized PDF checklist; it is an intelligent, voice-first, multimodal application that acts as a veteran mechanic looking over the shoulder of a novice. 
-
-By analyzing live camera feeds and operator voice narration, EagleZero identifies subtle wear patterns, coaches the operator in real-time, and seamlessly funnels anomalies into the CAT dealer ecosystem.
+**EagleZero is an "Expertise Multiplier."** It is not a digitized PDF checklist; it is an intelligent, voice-first, multimodal application that acts as a veteran mechanic looking over the shoulder of a novice. By fusing edge-based acoustic anomaly detection, real-time computer vision, and a direct integration into the CAT dealer ecosystem, EagleZero transforms a mandatory compliance task into a **predictive maintenance engine and a direct aftermarket sales funnel.**
 
 ---
 
-## 🧠 Core Capabilities & Business Value
+## 2. The Market Reality & Value Proposition
 
-### 🛒 1-Click Service Funnel (Revenue Generation)
-When the AI visually identifies a "Cracked Side Step" or "Leaking Hydraulic Seal," it doesn't just log a failure. It immediately maps the anomaly to the specific **CAT Part Number (e.g., #4T-0522)**, checks local dealer inventory, and surfaces a direct call-to-action to order the part or dispatch a service tech.
+### 🌊 The "Silver Tsunami" (The Skills Gap)
+Master mechanics with 30 years of experience are retiring, leaving junior operators on the front lines. These new operators lack the tribal knowledge to spot subtle wear patterns—like a slightly bent linkage or a faint hydraulic hiss—before they cause catastrophic failure.
+* **EagleZero Value:** Serves as the "Ghost of the Master Mechanic." Through Text-to-Speech (TTS) augmented coaching, it actively stops operators from making dangerous mistakes and guides them through complex diagnostic steps in real-time.
 
-### 👻 "Ghost of the Master Mechanic" (Augmented Coaching)
-To combat the skills gap, critical failures trigger immediate, contextual guidance. If the system flags a severe safety issue, it outputs actionable, step-by-step procedures pulled directly from CAT equipment manuals (e.g., *"1. Shut down engine. 2. Do not attempt restart. 3. Tag out ignition."*).
+### 💰 The $28 Billion Services Mandate
+Caterpillar's enterprise growth relies on doubling aftermarket parts, maintenance, and digital subscriptions.
+* **EagleZero Value:** Every detected anomaly is an upsell opportunity. The app identifies the damage, matches it to the exact CAT Part Number via a vector catalog, and surfaces a 1-click CTA to order the replacement or dispatch a service tech.
 
-### 🧤 Field-Ready UX (Operational Excellence)
-Built for the realities of the job site: bright sunlight, thick work gloves, and active machinery.
-- **Voice-First Paradigm:** Operators narrate their walkaround; the AI handles the data entry.
-- **Continuous AI Vision:** Real-time frame extraction with tap-to-focus and pinch-to-zoom.
-- **High-Contrast, Large-Target UI:** Designed for low-glare visibility and zero-friction interaction.
-
----
-
-## 🗺️ Vision & Roadmap
-
-To fully realize the Digital Ecosystem, future extensions include:
-- **Acoustic/Vibration Triage:** Recording 5 seconds of engine audio to detect "rattling" or "hissing" that visual inspections miss.
-- **Fleet-Wide "Contagion" Alerts:** Aggregating specific wear patterns across a quarry's fleet to trigger preemptive inspections on sister machines.
+### ⏱️ Zero Unplanned Downtime
+Reactive maintenance costs enterprise mining and construction clients thousands of dollars per hour.
+* **EagleZero Value:** Preventative triage through deep multimodal analysis (visual + acoustic) catches degradation weeks before a sheer break occurs.
 
 ---
 
-## 📱 App Architecture & Flow
+## 3. Product Overview: The Core Workflows
 
-EagleZero is built on **React Native / Expo** with a Zustand state management layer, interfacing with a multimodal AI backend.
+### 🔍 Multimodal Active Inspection (`app/inspection.tsx`)
+A hands-free, continuous vision and voice capture engine built for gloved operators in bright sunlight.
+- **Voice-First Paradigm:** Operators narrate their walkaround (*"Lower step is bent inward"*). The AI handles data entry.
+- **Live Adjudication:** Streams frames and audio segments to the backend, rendering a real-time feed that classifies components as `PASS`, `MONITOR`, or `CRITICAL`.
+- **Emergency Interruption:** If a severe safety issue is detected (e.g., exposed high-voltage line), the app triggers haptic alarms and uses TTS to dictate immediate lock-out procedures pulled directly from the manual.
 
-1. **Dashboard (`app/index.tsx`):** Fleet overview and inspection initialization.
-2. **Active Inspection (`app/inspection.tsx`):** The multimodal capture engine. Streams camera frames and microphone audio while rendering a real-time AI processing feed.
-3. **Summary & Checkout (`app/report.tsx`):** The final synthesis. Displays all scored findings, groups "Unknown" (unscored) items for manual inspector review, attaches the exact visual evidence for every item, and drives the aftermarket parts funnel.
+### 🎙️ Acoustic Engine Analyzer (`app/engine-diagnoser.tsx`)
+Visuals cannot diagnose internal engine wear. The Engine Analyzer records brief clips of the running equipment to perform acoustic triage.
+- **Non-Verbal Triage:** Detects "deep metallic knocking" or "rattling" that visual inspections miss, flagging them for deeper mechanical review.
+
+### 🛒 The Part Picker Funnel (`app/parts-picker.tsx`)
+The primary revenue generation pipeline.
+- When a broken component is photographed, the app extracts its physical signature (geometry, material, condition).
+- It queries the Caterpillar catalog and returns the top matching parts with a direct **"Order from Dealer"** button.
 
 ---
 
-## 🛠️ Local Development
+## 4. Deep Technical Architecture
+
+The EagleZero platform is a distributed architecture consisting of a highly-optimized React Native frontend and a sophisticated Python-based AI microservice (`gptagent.py`).
+
+### Frontend: Edge-Optimized UX (React Native / Expo)
+Designed specifically for the physical realities of the job site:
+- **Environment Context UI:** High-contrast Dark Charcoal (`#121212`) background for glare reduction, massive `64x64 pt` minimum touch targets for gloved fingers, and Cat Yellow (`#FFB300`) action accents.
+- **Reactive Sensor Array:** Uses `expo-camera` for real-time frame extraction (with custom gesture-handler pinch-to-zoom and tap-to-focus) and `expo-av` for continuous voice narration splicing.
+- **State Management:** `Zustand` drives the synchronous Real-Time AI Feed and builds the ongoing state of the `latestReport` without blocking the main UI thread.
+
+### AI Backend: Multimodal Adjudication (`gptagent.py`)
+A comprehensive REST API utilizing state-of-the-art foundation models and specialized edge networks:
+
+1. **Dynamic Context Generation (`/generate_checklist`):** 
+   Instead of static prompts, the agent dynamically parses equipment-specific PDF manuals, extracts protocol requirements, and builds a tailored LLM context on the fly.
+2. **Multimodal Fusion Engine (`/image`):** 
+   Fuses visual frames with `Fast-Whisper` transcribed narration. It utilizes a two-stage evaluation:
+   - **Expert Fallback:** A tiny Pass/Fail CNN (`tiny_pass_fail_cnn.pth`) runs inference to provide a baseline statistical hint.
+   - **LLM Adjudication:** `gpt-4o` evaluates the frame+transcript+hint to confidently output a structured anomaly JSON, minimizing hallucination.
+3. **Acoustic Novelty Detection (`/engine`):** 
+   Audio WAV files are mapped into a latent space using **CLAP** (Contrastive Language-Audio Pretraining). The system calculates the euclidean distance/novelty score against a pre-trained tensor profile of "healthy" idling (`baseline_3066t.npz`). Anomalies trigger automatic warnings based on threshold standard deviations.
+4. **Vectorized Part Retrieval (`/part-pick`):** 
+   Generates a physical characteristic profile from a captured image and performs similarity searches against a local vectorstore (`cat_parts_characteristics.jsonl`). An LLM ranker performs the final selection pool reduction to ensure high-accuracy part number mapping.
+5. **Automated Compliance (`/final-checklist`):** 
+   Synthesizes the real-time session into a persistent state and programmatically fills legacy safety PDFs via `pdfmaker.py`, satisfying bureaucratic requirements with zero manual data entry.
+
+---
+
+## 5. The ROI & Future Roadmap
+
+**Immediate ROI:**
+- Drastically reduces inspection time by eliminating paper forms and manual data entry.
+- Directly increases aftermarket parts revenue by removing friction between "Identification" and "Procurement."
+- Lowers safety incidents through real-time procedural coaching.
+
+**Data Flywheel (Future Roadmap):**
+- **Fleet-Wide Contagion Alerts:** Aggregating wear patterns (e.g., specific hydraulic seals failing at 500 hours) across a quarry’s fleet to trigger preemptive inspections on sister machines.
+- **Continuous Edge Training:** Every recorded engine anomaly and annotated image feeds back into refining the local expert CNNs and baseline acoustic tensors.
+
+---
+
+## 6. Local Development & Setup
 
 ### Prerequisites
 - Node.js 18+
@@ -65,10 +98,16 @@ EagleZero is built on **React Native / Expo** with a Zustand state management la
 
 ### Quick Start
 ```bash
-# 1. Install dependencies
+# 1. Install frontend dependencies
 npm install
 
-# 2. Start the Expo development server
+# 2. Download Recommended Inter Fonts (macOS/Linux)
+chmod +x scripts/download-fonts.sh
+./scripts/download-fonts.sh
+
+# 3. Start the Expo development server
 npm start
 ```
 *Scan the QR code in your terminal using your phone's camera (iOS) or the Expo Go app (Android).*
+
+> **Note:** Ensure your backend GPT Agent (`gptagent.py`) is running locally or configured correctly in the app's environment for the multimodal, acoustic, and part-picking workflows to function.
