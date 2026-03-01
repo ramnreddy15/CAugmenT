@@ -335,18 +335,21 @@ Figure~\ref{fig:offline-flow} documents runtime behavior during low or absent co
 
 \node[box, fill=gray!12, below=2.6cm of finalok] (localnote) {\textbf{On-device systems active throughout:} camera, microphone,\\TTS playback, haptic feedback, and local Zustand inspection state.};
 
-%% === BRANCH NODES (anchored at same Y as the next spine box) ===
-%% genok
-\node[sbox, fill=green!10, left=1.8cm of capture]   (start)    {Start inspection session};
-\node[sbox, fill=red!10,   right=1.8cm of capture]  (genfail)  {Show setup error\\stay on setup screen};
+%% === BRANCH NODES (midway between diamond and next spine box) ===
+%% genok — halfway between genok and capture
+\path (genok) -- (capture) coordinate[midway] (gen_mid);
+\node[sbox, fill=green!10, left=1.8cm of gen_mid]   (start)    {Start inspection session};
+\node[sbox, fill=red!10,   right=1.8cm of gen_mid]  (genfail)  {Show setup error\\stay on setup screen};
 
-%% imgok
-\node[sbox, fill=green!10, left=1.8cm of finish]    (imgsuccess) {Add anomaly to Zustand\\run haptics / TTS};
-\node[sbox, fill=orange!12, right=1.8cm of finish]  (imgfail)    {Push warning to AI feed\\keep session active};
+%% imgok — halfway between imgok and finish
+\path (imgok) -- (finish) coordinate[midway] (img_mid);
+\node[sbox, fill=green!10, left=1.8cm of img_mid]    (imgsuccess) {Add anomaly to Zustand\\run haptics / TTS};
+\node[sbox, fill=orange!12, right=1.8cm of img_mid]  (imgfail)    {Push warning to AI feed\\keep session active};
 
-%% finalok
-\node[sbox, fill=green!10, left=1.8cm of localnote]   (reportsuccess) {Merge final checklist\\open report screen};
-\node[sbox, fill=orange!12, right=1.8cm of localnote]  (reportfail)   {``Checklist unavailable''\\remain in session};
+%% finalok — halfway between finalok and localnote
+\path (finalok) -- (localnote) coordinate[midway] (final_mid);
+\node[sbox, fill=green!10, left=1.8cm of final_mid]   (reportsuccess) {Merge final checklist\\open report screen};
+\node[sbox, fill=orange!12, right=1.8cm of final_mid]  (reportfail)   {``Checklist unavailable''\\remain in session};
 
 %% === MAIN SPINE ARROWS ===
 \draw[arr] (setup) -- (gen);
@@ -356,27 +359,24 @@ Figure~\ref{fig:offline-flow} documents runtime behavior during low or absent co
 \draw[arr] (finish)   -- (finalok);
 
 %% === genok BRANCHES ===
-%% Diamond -> left branch (Yes): go down-left to the branch node
-\draw[arr] (genok.south west) |- node[lbl, near start, left] {Yes} (start.east);
-%% Diamond -> right branch (No): go down-right to the branch node
-\draw[arr] (genok.south east) |- node[lbl, near start, right] {No} (genfail.west);
-%% Left branch reconnects down into the main spine
-\draw[arr] (start.south)  -- ++(0,-0.4) -| (capture);
+\draw[arr] (genok) -| node[lbl, pos=0.25, left] {Yes} (start);
+\draw[arr] (genok) -| node[lbl, pos=0.25, right] {No} (genfail);
+\draw[arr] (start.south) |- (capture.west);
 
 %% === imgok BRANCHES ===
-\draw[arr] (imgok.south west) |- node[lbl, near start, left] {Yes} (imgsuccess.east);
-\draw[arr] (imgok.south east) |- node[lbl, near start, right] {No} (imgfail.west);
-\draw[arr] (imgsuccess.south) -- ++(0,-0.4) -| (finish);
+\draw[arr] (imgok) -| node[lbl, pos=0.25, left] {Yes} (imgsuccess);
+\draw[arr] (imgok) -| node[lbl, pos=0.25, right] {No} (imgfail);
+\draw[arr] (imgsuccess.south) |- (finish.west);
 
 %% imgfail retry loop
 \draw[arr, dashed]
-  (imgfail.north) -- ++(0, 0.5) -| node[lbl, pos=0.25, above] {retry} (capture.east);
+  (imgfail.north) -- ++(0, 0.8) -| node[lbl, pos=0.25, above] {retry} (capture.east);
 
 %% === finalok BRANCHES ===
-\draw[arr] (finalok.south west) |- node[lbl, near start, left] {Yes} (reportsuccess.east);
-\draw[arr] (finalok.south east) |- node[lbl, near start, right] {No} (reportfail.west);
-\draw[arr] (reportsuccess.south) -- ++(0,-0.4) -| (localnote);
-\draw[arr] (reportfail.south)    -- ++(0,-0.4) -| (localnote);
+\draw[arr] (finalok) -| node[lbl, pos=0.25, left] {Yes} (reportsuccess);
+\draw[arr] (finalok) -| node[lbl, pos=0.25, right] {No} (reportfail);
+\draw[arr] (reportsuccess.south) |- (localnote.west);
+\draw[arr] (reportfail.south)    |- (localnote.east);
 
 \end{tikzpicture}
 \caption{Offline runtime behaviour in the current implementation. Local capture and UI systems continue during network failures. API-dependent inference steps degrade gracefully and retry on the next user action.}
