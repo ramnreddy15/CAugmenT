@@ -102,5 +102,6 @@ export const runMockInspection = async ({
     overallStatus: hasStepIssue ? 'Failed' : 'Passed',
     overallScore: avgScore,
     anomalies,
+    finalChecklist: null,
   };
 };

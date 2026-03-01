@@ -384,6 +384,7 @@ export default function Inspection() {
             overallStatus: finalResult.overallStatus ?? computed.overallStatus,
             overallScore: finalResult.overallScore ?? computed.overallScore,
             inspectedAt: new Date().toISOString(),
+            finalChecklist: finalResult.finalChecklist,
           });
           if (finalResult.anomalies.length === 0) {
             push({

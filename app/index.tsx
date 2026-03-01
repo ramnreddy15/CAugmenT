@@ -1,258 +1,170 @@
-import React, { useMemo, useState } from 'react';
-import { Image, Pressable, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+import React from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { AppScreen } from '@/components/AppScreen';
 import { Icon } from '@/components/Icon';
-import { MACHINE_FAMILIES } from '@/constants/inspection';
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { useFavorites } from '@/hooks/useFavorites';
-import { usePressScale } from '@/hooks/usePressScale';
-import { generateChecklist } from '@/services/inspectionApi';
-import { useInspectionStore } from '@/store/inspectionStore';
-import { MachineFamily } from '@/types/inspection';
 
-type RowProps = {
-  item: MachineFamily;
-  index: number;
-  isFav: boolean;
-  onPress: (m: MachineFamily) => void;
-  onToggleFav: (id: string) => void;
+type ModeCardProps = {
+  title: string;
+  subtitle: string;
+  icon: 'check' | 'camera' | 'mic';
+  onPress: () => void;
 };
 
-const MachineRow = ({ item, index, isFav, onPress, onToggleFav }: RowProps) => {
+const ModeCard = ({ title, subtitle, icon, onPress }: ModeCardProps) => {
   const { colors } = useAppTheme();
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale();
 
   return (
-    <Animated.View entering={FadeIn.delay(index * 25).duration(250)}>
-      <Animated.View style={animatedStyle}>
-        <View style={styles.row}>
-          <Pressable
-            onPressIn={onPressIn}
-            onPressOut={onPressOut}
-            onPress={() => onPress(item)}
-            style={styles.rowMain}
-          >
-            <Text style={[styles.rowLabel, { color: colors.text }]}>{item.label}</Text>
-            <Icon name="chevron-right" size={18} color={colors.textMuted} />
-          </Pressable>
-          <Pressable
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              onToggleFav(item.id);
-            }}
-            hitSlop={8}
-            style={styles.favBtn}
-          >
-            <Icon
-              name={isFav ? 'star' : 'star-outline'}
-              size={20}
-              color={isFav ? colors.accent : colors.textMuted}
-            />
-          </Pressable>
-        </View>
-        <View style={[styles.separator, { backgroundColor: colors.separator }]} />
-      </Animated.View>
-    </Animated.View>
+    <Pressable
+      onPress={async () => {
+        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        onPress();
+      }}
+      style={[
+        styles.modeCard,
+        {
+          backgroundColor: colors.card,
+          borderColor: colors.separator,
+          shadowColor: 'rgba(0,0,0,0.18)',
+        },
+      ]}
+    >
+      <View style={[styles.modeIconWrap, { backgroundColor: colors.accent }]}>
+        <Icon name={icon} size={26} color="#000000" />
+      </View>
+      <View style={styles.modeCopy}>
+        <Text style={[styles.modeTitle, { color: colors.text }]}>{title}</Text>
+        <Text style={[styles.modeSubtitle, { color: colors.textSoft }]}>{subtitle}</Text>
+      </View>
+      <Text style={[styles.modeChevron, { color: colors.accent }]}>›</Text>
+    </Pressable>
   );
 };
 
 export default function Home() {
   const router = useRouter();
   const { colors } = useAppTheme();
-  const setActiveMachine = useInspectionStore((s) => s.setActiveMachine);
-  const pushFeedEntry = useInspectionStore((s) => s.pushFeedEntry);
-  const { isFavorite, toggle, favorites, loaded } = useFavorites();
-  const [search, setSearch] = useState('');
-  const [settingUpId, setSettingUpId] = useState<string | null>(null);
-  const [setupError, setSetupError] = useState<string | null>(null);
-
-  const sections = useMemo(() => {
-    if (!loaded) return [];
-
-    const q = search.toLowerCase().trim();
-    const all = q
-      ? MACHINE_FAMILIES.filter((m) => m.label.toLowerCase().includes(q))
-      : MACHINE_FAMILIES;
-
-    const favs = all.filter((m) => favorites.has(m.id));
-    const standard = all.filter((m) => m.category === 'standard' && !favorites.has(m.id));
-    const application = all.filter((m) => m.category === 'application' && !favorites.has(m.id));
-
-    const result: { title: string; data: MachineFamily[] }[] = [];
-    if (favs.length > 0) result.push({ title: 'FAVORITES', data: favs });
-    if (standard.length > 0) result.push({ title: 'MACHINE FAMILIES', data: standard });
-    if (application.length > 0) result.push({ title: 'APPLICATION SPECIFIC', data: application });
-    return result;
-  }, [search, favorites, loaded]);
-
-  const go = async (machine: MachineFamily) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setSetupError(null);
-    setSettingUpId(machine.id);
-    try {
-      await generateChecklist({
-        part: machine.apiPart,
-        manualHint: machine.manualHint ?? 'GC',
-        forceRegenerate: false,
-        onFeedStep: pushFeedEntry,
-      });
-      setActiveMachine(machine);
-      router.push('/inspection');
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to prepare checklist';
-      setSetupError(msg);
-    } finally {
-      setSettingUpId(null);
-    }
-  };
 
   return (
     <AppScreen>
+      <Image
+        source={require('../american_worker.png')}
+        style={styles.bgImage}
+        resizeMode="cover"
+      />
+      <View style={[styles.bgOverlay, { backgroundColor: colors.bg }]} />
+
       <View style={styles.header}>
+        <Text style={[styles.brandTitle, { color: colors.text }]}>CAugmenT</Text>
         <Image
           source={require('../cat.png')}
           style={styles.logo}
           resizeMode="contain"
         />
         <Text style={[styles.subtitle, { color: colors.textSoft }]}>
-          Select a machine to inspect
+          Choose a workflow
         </Text>
       </View>
 
-      <View style={[styles.searchWrap, { backgroundColor: colors.card }]}>
-        <Text style={[styles.searchIcon, { color: colors.textMuted }]}>⌕</Text>
-        <TextInput
-          style={[styles.searchInput, { color: colors.text }]}
-          placeholder="Search machines..."
-          placeholderTextColor={colors.textMuted}
-          value={search}
-          onChangeText={setSearch}
-          autoCorrect={false}
-          autoCapitalize="none"
-          clearButtonMode="while-editing"
+      <View style={styles.buttonStack}>
+        <ModeCard
+          title="Inspection"
+          subtitle="Select machine and run visual checklist"
+          icon="check"
+          onPress={() => router.push('/inspection-setup')}
+        />
+        <ModeCard
+          title="Part Picker"
+          subtitle="Capture part photo and identify top matches"
+          icon="camera"
+          onPress={() => router.push('/parts-picker')}
+        />
+        <ModeCard
+          title="Engine Analyzer"
+          subtitle="Record engine clip and check for anomalies"
+          icon="mic"
+          onPress={() => router.push('/engine-diagnoser')}
         />
       </View>
-
-      {setupError ? (
-        <Text style={[styles.errorText, { color: colors.red }]} numberOfLines={2}>
-          {setupError}
-        </Text>
-      ) : null}
-
-      {sections.length === 0 && loaded ? (
-        <View style={styles.emptyWrap}>
-          <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-            {search ? `No machines match "${search}"` : 'No machines available'}
-          </Text>
-        </View>
-      ) : (
-        <SectionList
-          sections={sections}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item, index }) => (
-            <MachineRow
-              item={item}
-              index={index}
-              isFav={isFavorite(item.id)}
-              onPress={settingUpId ? () => undefined : go}
-              onToggleFav={toggle}
-            />
-          )}
-          renderSectionHeader={({ section }) => (
-            <Text style={[styles.sectionHeader, { color: colors.textSoft }]}>
-              {section.title}
-            </Text>
-          )}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.list}
-          stickySectionHeadersEnabled={false}
-        />
-      )}
     </AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  bgImage: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  bgOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0.8,
+  },
   header: {
-    paddingTop: 12,
-    paddingBottom: 20,
+    paddingTop: 18,
+    paddingBottom: 22,
     alignItems: 'center',
   },
+  brandTitle: {
+    fontSize: 40,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+    marginBottom: 8,
+  },
   logo: {
-    width: 150,
-    height: 42,
+    width: 196,
+    height: 54,
   },
   subtitle: {
-    marginTop: 4,
-    fontSize: 15,
+    marginTop: 8,
+    fontSize: 18,
     fontWeight: '400',
     textAlign: 'center',
   },
-  searchWrap: {
+  buttonStack: {
+    flex: 1,
+    justifyContent: 'center',
+    rowGap: 16,
+  },
+  modeCard: {
+    minHeight: 128,
+    borderRadius: 24,
+    borderWidth: 1,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginBottom: 20,
+    justifyContent: 'space-between',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.08,
+    shadowRadius: 18,
+    elevation: 2,
   },
-  searchIcon: {
-    fontSize: 18,
-    marginRight: 8,
-  },
-  searchInput: {
+  modeCopy: {
     flex: 1,
-    fontSize: 16,
-    fontWeight: '400',
-    padding: 0,
+    paddingRight: 12,
+    paddingLeft: 14,
   },
-  sectionHeader: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    marginTop: 16,
-    marginBottom: 8,
-  },
-  errorText: {
-    fontSize: 12,
-    marginBottom: 8,
-    fontWeight: '500',
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  rowMain: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 15,
-  },
-  rowLabel: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: '500',
-  },
-  favBtn: {
-    paddingLeft: 12,
-    paddingVertical: 12,
-  },
-  separator: {
-    height: StyleSheet.hairlineWidth,
-  },
-  list: {
-    paddingBottom: 40,
-  },
-  emptyWrap: {
-    flex: 1,
+  modeIconWrap: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emptyText: {
-    fontSize: 15,
-    textAlign: 'center',
+  modeTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+    letterSpacing: 0.1,
+  },
+  modeSubtitle: {
+    marginTop: 6,
+    fontSize: 17,
+    lineHeight: 24,
+  },
+  modeChevron: {
+    fontSize: 34,
+    lineHeight: 34,
+    fontWeight: '500',
   },
 });

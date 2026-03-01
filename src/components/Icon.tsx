@@ -2,7 +2,16 @@ import React from 'react';
 import Svg, { Path, Circle } from 'react-native-svg';
 
 type Props = {
-  name: 'bolt' | 'mic' | 'stop' | 'check' | 'chevron-right' | 'star' | 'star-outline';
+  name:
+    | 'bolt'
+    | 'mic'
+    | 'stop'
+    | 'check'
+    | 'chevron-right'
+    | 'star'
+    | 'star-outline'
+    | 'camera'
+    | 'wrench';
   size?: number;
   color?: string;
 };
@@ -84,6 +93,36 @@ export const Icon = ({ name, size = 24, color = '#FFFFFF' }: Props) => {
             stroke={color}
             strokeWidth={1.5}
             strokeLinejoin="round"
+          />
+        </Svg>
+      );
+    case 'camera':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+          <Path
+            d="M7.2 5.5l1.4-2h6.8l1.4 2h2.2A2.5 2.5 0 0121.5 8v10A2.5 2.5 0 0119 20.5H5A2.5 2.5 0 012.5 18V8A2.5 2.5 0 015 5.5h2.2z"
+            stroke={color}
+            strokeWidth={1.8}
+            strokeLinejoin="round"
+          />
+          <Circle cx="12" cy="13" r="3.5" stroke={color} strokeWidth={1.8} />
+        </Svg>
+      );
+    case 'wrench':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+          <Path
+            d="M14.2 5.2a4.2 4.2 0 005.2 5.2l-9.8 9.8a2 2 0 11-2.8-2.8l9.8-9.8z"
+            stroke={color}
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <Path
+            d="M17.4 3.8l2.8 2.8"
+            stroke={color}
+            strokeWidth={1.8}
+            strokeLinecap="round"
           />
         </Svg>
       );

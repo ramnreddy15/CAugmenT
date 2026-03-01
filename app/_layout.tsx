@@ -21,8 +21,11 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="index" />
+          <Stack.Screen name="inspection-setup" />
           <Stack.Screen name="inspection" />
           <Stack.Screen name="report" />
+          <Stack.Screen name="parts-picker" />
+          <Stack.Screen name="engine-diagnoser" />
         </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>

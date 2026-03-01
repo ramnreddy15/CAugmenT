@@ -46,6 +46,7 @@ export const useInspectionStore = create<InspectionState>((set) => ({
         overallStatus: 'Passed',
         overallScore: 100,
         anomalies: [],
+        finalChecklist: null,
       },
       feed: [],
       feedError: null,
