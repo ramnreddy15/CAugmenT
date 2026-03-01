@@ -25,7 +25,7 @@
   urlcolor=blue!60!black
 }
 
-\title{\textbf{CAugmenT: Omni Inspect} \\ \large Multimodal AI for Equipment Inspection, Operator Coaching, and Aftermarket Integration}
+\title{\textbf{CAugmenT: Omni Inspect} \\ \large Multimodal AI for Equipment Inspection, Operator Guidance, and Aftermarket Integration}
 
 \author{
   \textbf{Raghav Tirumale} \\ \texttt{raghavt3@illinois.edu} \and
@@ -42,7 +42,7 @@
 \maketitle
 
 \begin{abstract}
-We present CAugmenT, a mobile application that addresses Caterpillar's converging challenges of workforce skills gap, aftermarket revenue conversion, and unplanned downtime through multimodal AI inspection. A React Native client captures video frames, operator narration, and engine audio during a standard walkaround. The backend transcribes speech with Faster Whisper, evaluates visual evidence with GPT 4o Vision against dynamically generated checklists extracted from equipment PDF manuals, and scores engine health through CLAP contrastive audio embeddings compared against baseline acoustic tensors. The system produces Cat Inspect compatible PDF reports, identifies damaged parts against the full Caterpillar parts catalog with exact part numbers and dealer links for immediate aftermarket conversion, and delivers spoken safety coaching to the operator in real time. CAugmenT runs on commodity mobile hardware, requires no proprietary sensors, maintains offline capable local state, and mirrors the Cat Inspect workflow so that output integrates directly into Caterpillar's existing compliance ecosystem.
+We present CAugmenT, a mobile application that addresses Caterpillar's converging challenges of workforce skills gap, aftermarket revenue conversion, and unplanned downtime through multimodal AI inspection. A React Native client captures video frames, operator narration, and engine audio during a standard walkaround. The backend transcribes speech with Faster Whisper, evaluates visual evidence with GPT 4o Vision against dynamically generated checklists extracted from equipment PDF manuals, and scores engine health through CLAP contrastive audio embeddings compared against baseline acoustic tensors. The system produces Cat Inspect compatible PDF reports, identifies damaged parts against the full Caterpillar parts catalog with exact part numbers and dealer links for immediate aftermarket conversion, and delivers spoken safety coaching to the operator in real time. A custom construction expert model (\texttt{ConstructionExpert}) built as a CBAM attention CNN, fine tuned quarterly on validated inspection data from the field, creates a compounding data moat that general purpose competitors cannot replicate. CAugmenT runs on commodity mobile hardware, requires no proprietary sensors, maintains offline capable local state, and mirrors the Cat Inspect workflow so that output integrates directly into Caterpillar's existing compliance ecosystem.
 \end{abstract}
 
 \section{The Business Problem}
@@ -57,13 +57,14 @@ Caterpillar's field inspection process depends on experienced mechanics who can 
 
 \section{Why CAugmenT Wins}
 
-Four properties distinguish CAugmenT from every competing approach we identified in the market.
+Five properties distinguish CAugmenT from every competing approach we identified in the market.
 
 \begin{enumerate}[leftmargin=*, itemsep=3pt]
   \item \textbf{Cat Inspect native workflow and PDF output.} The application mirrors the Cat Inspect experience: operators select from 24 machine families, run a checklist driven inspection, and the report screen ends with a ``SUBMIT TO CAT INSPECT'' button. The \texttt{/final\text{-}checklist} endpoint generates a filled PDF that matches the Cat Inspect form layout. Items are coded to Cat standards (PASS/FAIL/UNKNOWN) with numeric scores, observed evidence, recommended actions, and inspector notes. No competitor generates Cat format compliance documents from AI inference.
   \item \textbf{Three AI modalities fused in a single walkaround.} Existing players operate in one modality at a time. Uptake ingests sensor telemetry but does not process images or operator speech. Augmentir digitizes work instructions with generative AI but does not perform live visual adjudication of component condition. Makula offers CMMS and field service portals but has no on device inspection workflow. Cat AI Assistant answers questions from manuals and fleet data but does not run live camera inspection or acoustic analysis. CAugmenT runs all three (vision, speech, acoustics) simultaneously.
   \item \textbf{Direct aftermarket conversion in one tap.} When the parts picker identifies a damaged component, it returns the exact Cat part number, catalog description, and dealer URL. The operator taps ``Open Part Link'' and the order process begins. This closes the loop between fault detection and procurement without leaving the app.
   \item \textbf{Offline capable local state.} The Zustand store on the device maintains the full inspection state locally. Checklist prompts are cached after first generation. The persistent checklist JSON accumulates findings across frames without requiring constant connectivity. The app continues to function and store observations even when the backend connection is intermittent.
+  \item \textbf{Construction expert model with a data moat.} The backend hosts a custom construction vision expert (\texttt{ConstructionExpert}), implemented as a CBAM attention CNN with stacked convolution plus attention blocks. Initial training uses provided inspection images, generative imaging from state of the art Google diffusion models, and traditional augmentation techniques. This model supplements the general purpose models. Every completed inspection produces validated, labeled training pairs: frames paired with expert adjudicated PASS/FAIL outcomes and detailed fault descriptions. This data feeds back into quarterly retraining cycles, making the model progressively more accurate on the exact equipment, lighting conditions, wear patterns, and component geometries that Caterpillar operators encounter. Competitors relying solely on general purpose foundation models cannot replicate this dataset because they do not own the inspection workflow that generates it. The data moat compounds: each deployment quarter adds thousands of labeled construction domain observations that no other vendor can access.
 \end{enumerate}
 
 \section{Challenge Statement}
@@ -117,9 +118,10 @@ The system separates concerns between a mobile client for data collection and a 
 \node[block, fill=green!10, below=0.7cm of whisper] (gpt4o) {GPT 4o Vision\\(Frame Adjudication)};
 \node[block, fill=orange!10, below=0.7cm of gpt4o] (partpick) {GPT 4o mini + Vector Store\\(Part Identification)};
 \node[block, fill=red!8, below=0.7cm of partpick] (clap) {CLAP Embeddings + Baseline\\(Acoustic Novelty Scoring)};
+\node[block, fill=violet!12, below=0.7cm of clap] (cst) {ConstructionExpert\\(Custom CBAM CNN, Quarterly Retrain)};
 
 \begin{scope}[on background layer]
-  \node[group, fit=(whisper)(gpt4o)(partpick)(clap), label={[font=\small\bfseries]above:Inference Pipeline}] (models) {};
+  \node[group, fit=(whisper)(gpt4o)(partpick)(clap)(cst), label={[font=\small\bfseries]above:Inference Pipeline}] (models) {};
 \end{scope}
 
 % --- Bottom: Outputs ---
@@ -135,12 +137,16 @@ The system separates concerns between a mobile client for data collection and a 
 \draw[arr] (api.east |- gpt4o.west) -- node[lbl, above] {} (gpt4o.west);
 \draw[arr] (api.east |- partpick.west) -- node[lbl, above] {} (partpick.west);
 \draw[arr] (api.east |- clap.west) -- node[lbl, above] {} (clap.west);
+\draw[arr] (api.east |- cst.west) -- node[lbl, above] {} (cst.west);
 
 % --- Arrows: Output ---
 \draw[arr] (api.south) -- node[lbl, left] {Compiled State} (pdf.north);
 
+% --- Feedback loop: PDF/inspection data back to CST ---
+\draw[darr, blue!60!black] (pdf.east) -| ($(cst.south) + (0, -0.5)$) -- node[lbl, below] {Validated Inspection Data (Quarterly Retrain)} (cst.south);
+
 \end{tikzpicture}
-\caption{CAugmenT system architecture. The mobile client streams media to the FastAPI gateway, which dispatches to four inference subsystems. Results flow back as structured JSON to update local state and trigger spoken coaching. The final report compiles into a Cat Inspect compatible PDF.}
+\caption{CAugmenT system architecture. The mobile client streams media to the FastAPI gateway, which dispatches to five inference subsystems including the custom construction expert model (\texttt{ConstructionExpert}). Results flow back as structured JSON to update local state and trigger spoken coaching. The final report compiles into a Cat Inspect compatible PDF. Validated inspection data feeds back into quarterly retraining of the construction expert model (dashed blue arrow).}
 \label{fig:architecture}
 \end{figure*}
 
@@ -200,7 +206,8 @@ The backend (\texttt{gptagent.py}) is a FastAPI server on port 8081. Table~\ref{
 \begin{enumerate}[leftmargin=*, itemsep=2pt]
   \item The operator captures an image of the damaged part using \texttt{expo\text{-}image\text{-}picker}.
   \item The \texttt{/part\text{-}pick} endpoint uses GPT 4o mini to extract a structured physical profile: geometry signature, material signature, color signature, condition assessment, interface type, subsystem context, distinctive features, and visual keywords.
-  \item This profile becomes a retrieval query against a local vector store built from \texttt{cat\_parts\_characteristics.jsonl}. Up to 240 candidates are retrieved.
+  \item The parts retrieval dataset is bootstrapped from provided Caterpillar images, Moondream generated synthetic descriptions, state of the art Google diffusion generated damage variants, and traditional augmentation transforms. This expands coverage of real world wear conditions for long tail parts.
+  \item The profile becomes a retrieval query against a local vector store built from \texttt{cat\_parts\_characteristics.jsonl}. Up to 240 candidates are retrieved.
   \item An LLM full catalog selector ranks candidates and returns the top $k$ matches (default $k=3$) with similarity scores and fitment rationale.
   \item The client displays the best match with part number, part name, category, short description, characteristics, and a direct ``Open Part Link'' action that opens the Cat dealer URL.
 \end{enumerate}
@@ -223,7 +230,7 @@ Table~\ref{tab:models} lists the inference components.
 \begin{table}[H]
 \centering
 \scriptsize
-\begin{tabular}{@{}lp{3.7cm}@{}}
+\begin{tabular}{@{}p{2.5cm}p{4.0cm}@{}}
 \toprule
 \textbf{Component} & \textbf{Role} \\
 \midrule
@@ -232,6 +239,7 @@ GPT 4o Vision & Frame adjudication against dynamically generated checklist conte
 GPT 4o mini & Physical characteristic extraction for part profiling; checklist item extraction from PDF manuals; LLM catalog ranking \\
 Pass/Fail CNN & Lightweight binary classifier providing statistical hints to the vision model \\
 CLAP (\texttt{laion/clap}) & Contrastive audio language embeddings for acoustic novelty detection \\
+ConstructionExpert (Custom CBAM CNN) & Construction domain frame classifier with channel and spatial attention. Uses four ConvAttn blocks (32/64/128/256), then MLP head (512/128/classes). Trained on provided images plus diffusion and augmentation data, then retrained quarterly on validated inspection data \\
 NumPy / SciPy & Euclidean distance scoring against baseline acoustic tensors \\
 \texttt{pdfmaker.py} & Programmatic filling of Cat Inspect compatible safety PDF forms \\
 \bottomrule
@@ -252,6 +260,37 @@ Three categories of existing solutions address adjacent problems but none delive
 
 CAugmenT occupies the gap between these categories: an on device, multimodal inspection agent that produces Cat native compliance output and directly drives aftermarket part procurement.
 
+\section{The Data Flywheel: ConstructionExpert}
+
+The inference pipeline includes a custom construction vision expert model named \texttt{ConstructionExpert}, built for heavy equipment inspection. Unlike the general purpose GPT 4o models that provide broad reasoning, this model is trained exclusively on construction and heavy equipment imagery. Architecturally, it is a CBAM attention CNN with channel attention, spatial attention, and four ConvAttn stages (32, 64, 128, 256 channels) before an MLP classification head. Initial training data combines provided inspection images, state of the art Google diffusion generated variants, and traditional augmentation transforms. Its role is to provide a domain expert signal that supplements general purpose adjudication.
+
+\subsection{How the Data Moat Forms}
+
+Every completed inspection session generates validated training data. When an operator walks around a D6 dozer and the system adjudicates 40 frames, each frame produces a labeled pair: the raw image and a structured outcome (PASS/FAIL/UNKNOWN, severity score, checklist code, fault description, inspector notes). If the operator reviews and edits the findings on the report screen (adjusting severity or correcting a misclassification), that correction becomes a high quality supervision signal.
+
+This data is proprietary to CAugmenT because it can only be generated by running the inspection workflow. No public dataset contains Caterpillar equipment photographed under field conditions (variable lighting, dust, oil, gloved camera angles) with structured fault labels tied to Cat Inspect checklist codes. Competitors relying on general purpose foundation models cannot replicate this dataset because they do not own the data generation pipeline.
+
+\subsection{Retraining Cadence and Deployment}
+
+We propose the following annual cycle:
+
+\begin{itemize}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Q1: Baseline collection.} The first deployment quarter focuses on gathering labeled inspection data across machine families. \texttt{ConstructionExpert} ships with initial weights trained on provided field images, Google diffusion generated synthetic variants, and augmentation enriched training sets.
+  \item \textbf{Q2: First retrain.} After one quarter of field deployment, the accumulated inspection dataset (estimated 50,000+ labeled frames across the initial fleet) is used for the first supervised fine tuning pass. The retrained model is evaluated against a held out validation set of expert reviewed inspections. If accuracy on construction domain frames improves (measured by PASS/FAIL classification F1 and fault localization precision), the new weights are promoted.
+  \item \textbf{Q3 and Q4: Quarterly iteration.} Each subsequent quarter repeats the cycle. The dataset grows monotonically. Each retrain benefits from the cumulative volume: more machine families, more fault types, more environmental conditions (rain, dust, low light, snow).
+  \item \textbf{Annual review.} Once per year, the retraining pipeline undergoes a full audit: data quality checks, bias analysis across machine families, and decision on whether to scale up model capacity given dataset size.
+\end{itemize}
+
+\subsection{Business Value of the Data Moat}
+
+The compounding effect is the key strategic asset. After Year 1, CAugmenT's \texttt{ConstructionExpert} model has been trained on approximately 200,000 labeled field inspection frames that no other vendor can access. After Year 2, that number doubles. This creates three durable advantages:
+
+\begin{enumerate}[leftmargin=*, itemsep=2pt]
+  \item \textbf{Switching cost.} If a customer moves to a competitor, the competitor's model starts from zero on that customer's specific equipment and conditions. CAugmenT's model already knows what a worn D10 track link looks like at 5,000 hours versus 8,000 hours.
+  \item \textbf{Accuracy gap.} General purpose models plateau on construction domain tasks because they are not fine tuned on this data distribution. \texttt{ConstructionExpert} improves every quarter while competitors remain static.
+  \item \textbf{Platform lock in for Caterpillar.} The training data is generated within Caterpillar's ecosystem (Cat Inspect workflow, Cat checklist codes, Cat part numbers). The model becomes increasingly specialized to Caterpillar equipment, making CAugmenT more valuable to Caterpillar specifically than any vendor agnostic solution.
+\end{enumerate}
+
 \section{Business Impact}
 
 CAugmenT maps directly to five measurable outcomes for Caterpillar:
@@ -266,6 +305,6 @@ CAugmenT maps directly to five measurable outcomes for Caterpillar:
 
 \section{Conclusion}
 
-CAugmenT delivers a complete inspection workflow that no single existing product provides. It captures three data modalities during a standard walkaround, adjudicates findings against equipment specific checklists, coaches the operator through critical safety procedures in real time, identifies replacement parts with exact catalog numbers, and compiles the session into a Cat Inspect compatible PDF. The system runs on standard mobile hardware, requires no proprietary sensors or connectivity infrastructure, and is immediately deployable across Caterpillar's 24 supported machine families. For Caterpillar, this means faster inspections, higher aftermarket conversion, fewer safety incidents, a scalable workforce, and compliance without paperwork.
+CAugmenT delivers a complete inspection workflow that no single existing product provides. It captures three data modalities during a standard walkaround, adjudicates findings against equipment specific checklists, coaches the operator through critical safety procedures in real time, identifies replacement parts with exact catalog numbers, and compiles the session into a Cat Inspect compatible PDF. The system runs on standard mobile hardware, requires no proprietary sensors or connectivity infrastructure, and is immediately deployable across Caterpillar's 24 supported machine families. The custom \texttt{ConstructionExpert} model, retrained quarterly on validated field inspection data, creates a compounding data moat that widens CAugmenT's accuracy advantage over general purpose alternatives with every deployment quarter. For Caterpillar, this means faster inspections, higher aftermarket conversion, fewer safety incidents, a scalable workforce, compliance without paperwork, and a proprietary AI asset that grows more valuable over time.
 
 \end{document}

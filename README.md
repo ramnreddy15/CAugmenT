@@ -1,143 +1,166 @@
 <div align="center">
   <img src="./app/cat.png" alt="Caterpillar Logo" width="250"/>
   <h1>CAugmenT: Omni Inspect</h1>
-  <p><strong>Multimodal AI for Equipment Inspection, Operator Coaching, and Aftermarket Integration</strong></p>
+  <p><strong>Multimodal AI for Equipment Inspection, Operator Guidance, and Aftermarket Integration</strong></p>
   <p><em>HackIL 2026 Caterpillar Challenge | Raghav Tirumale, Ram Reddy, Neil Deo, Ved Vyas</em></p>
 </div>
 
 ---
 
-## The Problem
+## What problem are we solving for Caterpillar?
 
-Caterpillar's field inspection process depends on experienced mechanics who can recognize subtle wear patterns during a walkaround. Three converging pressures make this unsustainable:
+Caterpillar field inspection still depends on experienced mechanics who can recognize subtle wear patterns during a walkaround. That creates a scaling problem as veteran talent retires and newer operators take on more inspection responsibility.
 
-1. **The skills gap is accelerating.** Master mechanics with decades of experience are retiring. The operators replacing them lack the tacit knowledge to catch a slightly bent linkage or a faint hydraulic hiss before it becomes a catastrophic failure. There is no way to transfer 30 years of pattern recognition through a training manual.
-
-2. **Aftermarket revenue requires conversion, not just detection.** Caterpillar's $28B services target depends on doubling aftermarket parts, maintenance, and digital subscription revenue. Today, when an operator notices damage, the path from "I see a broken part" to "I ordered the replacement" involves multiple phone calls, manual catalog lookups, and dealer coordination. Every hour of friction is lost revenue.
-
-3. **Unplanned downtime costs millions per hour.** Mining and construction customers cannot tolerate reactive maintenance. A single undetected engine fault or structural failure can halt an entire site. Paper checklists and static PDF forms do not catch the problems that experienced mechanics would have spotted.
+Three business pressures make this urgent. First, the skills gap is accelerating and tacit diagnostic knowledge is hard to transfer through manuals alone. Second, aftermarket growth requires fast conversion from fault detection to part procurement, especially against Caterpillar's $28B services target. Third, unplanned downtime in mining and construction can be extremely expensive, and paper workflows miss weak signals that experienced inspectors would catch.
 
 ---
 
-## The Solution
+## What is CAugmenT in one sentence?
 
-CAugmenT replaces the paper checklist with an AI agent that sees what the camera sees, hears what the operator says, and listens to the engine. It performs the inspection, coaches the operator, identifies the parts, and produces the paperwork.
-
-### What makes CAugmenT different from everything else on the market
-
-**Cat Inspect native workflow and PDF output.**
-The app mirrors the Cat Inspect experience. Operators select from 24 machine families, run a checklist driven inspection, and the report screen ends with a "SUBMIT TO CAT INSPECT" button. The `/final-checklist` endpoint generates a filled PDF that matches the Cat Inspect form layout: every item coded to Cat standards (PASS / FAIL / UNKNOWN) with numeric scores, observed evidence, recommended actions, and inspector notes. No other product generates Cat format compliance documents from AI inference.
-
-**Three AI modalities fused in a single walkaround.**
-Existing players operate in one modality at a time. Uptake ingests sensor telemetry from connected assets but does not process images or operator speech. Augmentir digitizes work instructions with generative AI but does not perform live visual adjudication of component condition. Makula offers CMMS and field service portals but has no on device inspection workflow. Cat AI Assistant answers questions from manuals and fleet data on web properties but does not run live camera inspection or acoustic analysis. CAugmenT runs all three (vision, speech, acoustics) simultaneously.
-
-**Direct aftermarket conversion in one tap.**
-When the parts picker identifies a damaged component, it returns the exact Cat part number, catalog description, and a direct dealer URL. The operator taps "Open Part Link" and the order process begins. This closes the loop between fault detection and procurement without leaving the app.
-
-**Offline capable local state.**
-The Zustand store on the device maintains the full inspection state locally. Checklist prompts are cached after first generation. The persistent checklist JSON accumulates findings across frames without requiring constant connectivity. The app continues to function and store observations even when the backend connection is intermittent.
+CAugmenT is an on device inspection agent that sees what the camera sees, hears what the operator says, and listens to the engine, then turns those signals into Cat Inspect compatible outputs, actionable safety guidance, and direct aftermarket part conversion.
 
 ---
 
-## How It Works
+## Why does CAugmenT win quickly in a judge skim?
 
-### Multimodal Inspection
+### Does it match Cat Inspect workflow and outputs?
 
-The operator narrates their walkaround while the camera captures frames. On each capture:
+Yes. Operators select from 24 machine families, run a checklist driven inspection, and finish on a report screen with a `SUBMIT TO CAT INSPECT` action. The `/final-checklist` endpoint generates a filled PDF that matches the Cat Inspect form layout with PASS / FAIL / UNKNOWN status, numeric scoring, evidence, and recommended actions.
 
-1. The client splices the current audio segment (48 kHz, 16 bit linear PCM) so the backend receives exactly the narration that corresponds to that frame.
-2. Faster Whisper transcribes the audio. A lightweight pass/fail CNN provides a statistical hint.
-3. GPT 4o Vision evaluates the frame, transcript, CNN hint, and a dynamically generated checklist extracted from the equipment's own PDF manual.
-4. The result is structured JSON: status, severity score, checklist code, detailed reasoning, and inspector directions.
-5. If a critical safety issue is found, the app pauses narration recording, speaks lockout/tagout instructions aloud via text to speech, and resumes recording when done.
-6. On completion, the session compiles into an executive summary with full analytics (total items, pass/fail/unknown counts, updated/pending counts) and a filled Cat Inspect PDF.
+### Does it combine all required modalities in one walkaround?
 
-### Visual Parts Picker
+Yes. CAugmenT fuses vision, narration, and acoustics in one inspection session. Most adjacent products focus on one lane at a time, such as fleet telemetry, connected worker workflow, or AI Q and A assistants.
 
-1. The operator photographs the damaged part.
-2. GPT 4o mini extracts a physical characteristic profile: geometry, material, color, condition, interface type, subsystem context.
-3. The profile queries a vector store built from `cat_parts_characteristics.jsonl`. Up to 240 candidates are retrieved.
-4. An LLM ranker selects the top matches and returns them with similarity scores, fitment rationale, and direct dealer URLs.
+### Does it convert findings into revenue immediately?
 
-### Acoustic Engine Analyzer
+Yes. When the parts picker identifies damage, the app returns the exact Cat part number, catalog context, and a direct dealer link so the user can move from detection to procurement in one tap.
 
-1. The operator records a WAV clip of the running engine.
-2. The backend segments the audio into overlapping windows and embeds each window using CLAP (Contrastive Language Audio Pretraining).
-3. Euclidean distance is computed against a baseline tensor representing healthy engine operation.
-4. Anomalous windows are flagged with semantic descriptions (e.g. "deep metallic knocking sound").
+### Does it continue working with intermittent connectivity?
+
+Yes. The client keeps inspection state in local Zustand storage, caches checklist prompts, and persists findings across frames so operators can continue collecting observations even when connectivity is unstable.
+
+### Does it have a compounding model advantage?
+
+Yes. The backend includes a custom construction expert model (`ConstructionExpert`) implemented as a CBAM attention CNN. Initial training uses provided inspection images, state of the art Google diffusion generated imagery, and traditional augmentation techniques. This model is retrained quarterly on validated field inspections, creating a compounding data moat that general purpose competitors cannot replicate.
 
 ---
 
-## Competitive Landscape
+## How does multimodal inspection run end to end?
 
-| Category | Examples | What they do | What they lack |
-|---|---|---|---|
-| Fleet telematics | Uptake, Cat VisionLink | Ingest sensor telemetry, apply predictive analytics, schedule maintenance | No image, speech, or acoustic processing from a phone. Require proprietary hardware. |
-| Connected worker platforms | Augmentir, Makula | Digitize work instructions, checklists, field service dispatch. AI copilots for procedure generation. | No live visual adjudication, no narration transcription, no Cat Inspect PDF output. |
-| Cat AI Assistant | parts.cat.com, Cat Central, VisionLink | Answer questions from manuals, parts catalogs, fleet data. Planned future in cab deployment. | No live camera inspection, no acoustic analysis, no automatic PDF report generation. |
+The operator narrates while capturing frames during a normal walkaround. The client splices audio so each frame is paired with the exact matching narration segment at 48 kHz, 16 bit linear PCM.
 
-CAugmenT occupies the gap between all three categories: an on device, multimodal inspection agent that produces Cat native compliance output and directly drives aftermarket procurement from the field.
+The backend transcribes with Faster Whisper, computes a pass/fail hint with a lightweight CNN, and evaluates the frame plus transcript against machine specific checklist context using GPT 4o Vision. The response is structured JSON with status, severity, checklist code, reasoning, and inspector directions.
+
+If a critical safety issue is detected, the app pauses recording, speaks lockout and tagout guidance, then resumes capture. At completion, the session compiles into executive analytics and a Cat Inspect compatible PDF.
 
 ---
 
-## Business Impact
+## How does the visual parts picker work?
+
+The operator captures the damaged component image. GPT 4o mini extracts a physical profile across geometry, material, color, condition, interface type, and subsystem context.
+
+The retrieval dataset is built from provided Caterpillar part imagery and expanded using Moondream generated synthetic descriptions, state of the art Google diffusion generated damage variants, and traditional augmentation transforms. This boosts long tail coverage before retrieval even starts.
+
+The profile queries a vector store built from `cat_parts_characteristics.jsonl`, retrieves up to 240 candidates, and then an LLM ranker returns top matches with fitment rationale and direct dealer URLs.
+
+---
+
+## How does acoustic engine analysis work?
+
+The operator records a WAV clip from a running engine. The backend validates the file, windows the signal, embeds each window with CLAP, and compares each embedding against a healthy baseline tensor using Euclidean distance.
+
+Windows that exceed novelty thresholds are flagged with semantic descriptions such as metallic knocking patterns. The app reports verdict and top anomaly with inference timing.
+
+---
+
+## What does the competitive landscape look like?
+
+Fleet telematics platforms such as Uptake and Cat VisionLink are strong at sensor analytics but not at phone based visual and audio adjudication. Connected worker platforms such as Augmentir and Makula digitize workflow but do not provide live multimodal inspection with Cat Inspect compatible report generation. Cat AI Assistant is strong for document and data question answering but is not a live inspection pipeline.
+
+CAugmenT fills the intersection: on device multimodal capture, structured adjudication, Cat native compliance output, and direct aftermarket conversion in one flow.
+
+---
+
+## What is the data moat and why does it matter?
+
+Every completed inspection generates validated training pairs: raw field frames plus structured labels such as PASS / FAIL / UNKNOWN, severity, checklist code, and corrected operator feedback from the report screen.
+
+This data is proprietary because it is produced inside the CAugmenT inspection workflow under Caterpillar specific operating conditions. Competitors that do not control this workflow cannot generate the same high fidelity supervised dataset.
+
+The resulting moat compounds. Each quarter adds more machine families, more wear signatures, and more environmental variation, widening model performance separation over time.
+
+The core model architecture is explicit and defensible: channel attention plus spatial attention (CBAM), stacked ConvAttn blocks at 32, 64, 128, and 256 channels, followed by a compact MLP classifier head. This gives the system strong local defect sensitivity while remaining efficient for deployment.
+
+---
+
+## What does the annual retraining cadence look like?
+
+| Time Window | Activity |
+|---|---|
+| **Q1** | Deploy baseline `ConstructionExpert` model trained on provided images, diffusion generated variants, and augmented samples. Focus on high quality labeled collection from live inspections. |
+| **Q2** | Run first supervised retrain from field validated dataset and promote only if frame level F1 and localization precision improve on held out expert reviewed data. |
+| **Q3** | Repeat quarterly retrain with larger data volume across more machine families and harder environmental conditions. |
+| **Q4** | Repeat quarterly retrain and evaluate model capacity scaling based on observed accuracy gains and dataset size. |
+| **Annual** | Complete full quality and bias audit across equipment classes, then reset roadmap targets for next training year. |
+
+---
+
+## What business outcomes does this drive?
 
 | Metric | How CAugmenT delivers |
 |---|---|
-| **Inspection time** | Eliminates paper forms and manual data entry. The operator narrates; the AI writes the report. |
-| **Aftermarket revenue** | Every detected fault maps to a specific Cat part number with a dealer link. One tap to order. |
-| **Safety incidents** | Real time spoken coaching delivers lockout/tagout procedures the moment a critical fault is detected. |
-| **Workforce scalability** | A junior operator with CAugmenT performs at the diagnostic level of an experienced mechanic. The app encodes the expertise that is retiring with the workforce. |
-| **Compliance burden** | Cat Inspect compatible PDFs are generated automatically. No manual form filling. |
+| **Inspection time** | Removes manual paperwork by generating structured findings during inspection. |
+| **Aftermarket revenue** | Turns each detected issue into a part matched procurement path. |
+| **Safety incidents** | Delivers real time spoken guidance for critical findings. |
+| **Workforce scalability** | Encodes expert inspection behavior so junior operators perform at higher diagnostic quality. |
+| **Compliance burden** | Produces Cat Inspect compatible PDFs automatically from field evidence. |
+| **Strategic defensibility** | Builds a proprietary construction inspection model and dataset that improve every quarter. |
 
 ---
 
-## Technical Architecture
+## What is the technical architecture at a glance?
 
-### Mobile Client (React Native / Expo)
+### How is the mobile client built?
 
-Built for industrial field conditions:
-- **Cat Inspect UI pattern:** Machine family selection, checklist driven inspection flow, report screen with analytics dashboard and "SUBMIT TO CAT INSPECT" action.
-- **Touch targets:** Minimum 54pt for gloved operation. Haptic feedback on all interactions.
-- **Camera:** Pinch to zoom and tap to focus via gesture handler. Focus ring overlay with 850ms auto reset.
-- **Narration splicing:** Audio recorded continuously. On each frame capture, the current segment is stopped, its URI extracted, and a new recording immediately started.
-- **TTS coaching:** When critical findings include safety instructions, the client switches audio mode, speaks the instructions, and resumes recording afterward.
-- **Offline state:** Zustand store persists inspection state locally. Checklist prompts are cached. The persistent JSON accumulates findings without constant connectivity.
-- **Machine support:** 24 families (16 standard, 8 application specific).
+The client uses React Native and Expo with an industrial first UX: 54pt touch targets, haptic feedback, pinch to zoom, tap to focus, and focused recording control that prevents TTS feedback loops.
 
-### Backend (Python / FastAPI)
+Local state is maintained in Zustand, allowing resilient inspection progress under intermittent connectivity and smooth live feed updates.
+
+### How is the backend built?
 
 | Endpoint | Purpose |
 |---|---|
 | `GET /health` | Server liveness |
-| `PUT /generate_checklist` | Parse equipment PDF manual, extract checklist items, build LLM evaluation prompt |
-| `PUT /image` | Evaluate frame + transcript + CNN hint against checklist context |
-| `PUT /part-pick` | Profile image physically, search vector catalog, rank matches |
-| `PUT /engine` | CLAP windowed embedding extraction and baseline novelty scoring |
-| `PUT /final-checklist` | Compile persistent state, generate executive summary and filled Cat Inspect PDF |
+| `PUT /generate_checklist` | Parse equipment PDF manual and build LLM evaluation prompt |
+| `PUT /image` | Evaluate frame plus transcript plus CNN hint against checklist context |
+| `PUT /part-pick` | Profile image, search vector catalog, rank part matches |
+| `PUT /engine` | Run CLAP embedding pipeline and acoustic novelty scoring |
+| `PUT /final-checklist` | Compile persistent state, produce executive summary, fill Cat Inspect compatible PDF |
 
-### Models
+### Which models and libraries are used?
 
 | Component | Role |
 |---|---|
-| Faster Whisper (CTranslate2) | Transcription of operator narration, configurable model size and compute type |
-| GPT 4o Vision | Frame adjudication against dynamically generated checklist context |
-| GPT 4o mini | Part profiling, checklist extraction from PDF manuals, LLM catalog ranking |
-| Pass/Fail CNN | Lightweight binary classifier providing statistical hints to the vision model |
-| CLAP (laion/clap) | Contrastive audio language embeddings for acoustic novelty detection |
-| pdfmaker.py | Programmatic filling of Cat Inspect compatible safety PDF forms |
+| Faster Whisper (CTranslate2) | Transcription of operator narration |
+| GPT 4o Vision | Frame adjudication with checklist context |
+| GPT 4o mini | Checklist extraction, parts profiling, catalog ranking |
+| Pass/Fail CNN | Lightweight statistical hint for visual classification |
+| CLAP (laion/clap) | Acoustic embedding and novelty detection |
+| ConstructionExpert (Custom CBAM CNN) | Construction domain frame classifier with channel and spatial attention, ConvAttn stages at 32/64/128/256, trained on provided images plus diffusion and augmentation, then retrained quarterly |
+| Moondream (Data Generation Utility) | Synthetic description generation used to expand parts picker training and retrieval data |
+| `pdfmaker.py` | Programmatic filling of Cat Inspect compatible safety PDFs |
 
 ---
 
-## Local Development
+## How do I run it locally?
 
-### Prerequisites
+### What are the prerequisites?
 
-* Node.js 18 or newer
-* Python 3.10 or newer (backend)
-* Expo Go on iOS or Android
+- Node.js 18 or newer
+- Python 3.10 or newer
+- Expo Go on iOS or Android
 
-### Quick Start
+### What is the quick start?
 
 ```bash
 npm install
@@ -145,12 +168,12 @@ chmod +x scripts/download-fonts.sh && ./scripts/download-fonts.sh
 npm start
 ```
 
-Scan the QR code with Expo Go. Ensure the backend is running for AI workflows to function.
+Scan the QR code with Expo Go. Run the backend for AI workflows.
 
-### Backend
+### How do I start the backend?
 
 ```bash
 python gptagent.py --host 0.0.0.0 --port 8081
 ```
 
-See `app/GPTAGENT_API_REFERENCE.md` for the complete endpoint specification.
+For endpoint details, see `app/GPTAGENT_API_REFERENCE.md`.
