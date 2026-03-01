@@ -149,8 +149,8 @@ CAugmenT is a distributed system consisting of a React Native mobile application
 \draw[arr] (clap) -- node[lbl, above] {embedding} (baseline);
 
 % --- Arrows: Output ---
-\draw[arr] (api) |- (pdf);
-\draw[arr] (api) |- (checklist);
+\draw[arr] (api) |- (pdf.east);
+\draw[arr] (api) |- (checklist.west);
 
 \end{tikzpicture}
 \caption{CAugmenT system architecture. The edge device captures multimodal data and maintains local state via Zustand. The FastAPI backend orchestrates four pipelines: inspection (vision + transcription + CNN hint), parts identification (profiling + vector retrieval), acoustic analysis (CLAP + baseline comparison), and compliance output (PDF generation + persistent state).}
@@ -174,10 +174,10 @@ The application supports 24 machine families (16 standard, 8 application-specifi
 
 The backend (\texttt{gptagent.py}) is a FastAPI application exposing five primary endpoints. Table~\ref{tab:endpoints} summarizes their function.
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \small
-\begin{tabular}{@{}llp{4.2cm}@{}}
+\begin{tabular}{@{}llp{10cm}@{}}
 \toprule
 \textbf{Endpoint} & \textbf{Method} & \textbf{Purpose} \\
 \midrule
@@ -191,7 +191,7 @@ The backend (\texttt{gptagent.py}) is a FastAPI application exposing five primar
 \end{tabular}
 \caption{Backend API endpoints.}
 \label{tab:endpoints}
-\end{table}
+\end{table*}
 
 \section{Multimodal Workflows}
 
@@ -242,10 +242,10 @@ Visual inspections miss internal mechanical degradation. The engine analyzer pro
 
 Table~\ref{tab:models} summarizes the AI components used across all workflows.
 
-\begin{table}[H]
+\begin{table*}[t]
 \centering
 \small
-\begin{tabular}{@{}lp{5.5cm}@{}}
+\begin{tabular}{@{}lp{10cm}@{}}
 \toprule
 \textbf{Component} & \textbf{Role} \\
 \midrule
@@ -260,7 +260,7 @@ NumPy / SciPy & Euclidean distance scoring against baseline acoustic tensors \\
 \end{tabular}
 \caption{AI models and libraries.}
 \label{tab:models}
-\end{table}
+\end{table*}
 
 \section{Conclusion}
 
