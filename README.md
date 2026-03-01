@@ -13,16 +13,6 @@
 - **Production-Ready Mobile Client:** A fully functioning React Native app for iOS/Android. Live camera, narration splicing, acoustic capture, and automated AI adjudication are fully integrated end-to-end.
 - **Multimodal Depth:** Beyond vision, we fuse *acoustics* and *speech*. A trained `ConstructionExpert` model supplements foundation model reasoning, and contrastive audio embeddings detect engine anomalies.
 
-<div align="center">
-  <img src="./img/inspection_camera_screen.jpg" alt="Inspection Camera View" width="260"/>
-  &nbsp;&nbsp;
-  <img src="./img/inspection_status_screen.jpg" alt="Inspection Status Feed" width="260"/>
-  &nbsp;&nbsp;
-  <img src="./img/inspection_part_screen.jpg" alt="Inspection Findings" width="260"/>
-  <br>
-  <em>Left to right: Live camera capture with AI feed, real-time inspection status, and structured findings view.</em>
-</div>
-
 ---
 
 ## What is CAugmenT?
