@@ -1,0 +1,113 @@
+\documentclass[10pt, twocolumn, letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{margin=0.75in}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{shapes, arrows.meta, positioning, fit, calc}
+
+\title{\textbf{CAugmenT: Omni-Inspect \\ Multimodal AI for Next-Generation Equipment Inspection and Aftermarket Growth}}
+
+\author{
+  \textbf{Raghav Tirumale} \\ \texttt{raghavt3@illinois.edu} \and
+  \textbf{Ram Reddy} \\ \texttt{ramr3@illinois.edu} \and
+  \textbf{Neil Deo} \\ \texttt{neildeo2@illinois.edu} \and
+  \textbf{Ved Vyas} \\ \texttt{vedsv2@illinois.edu}
+}
+
+\date{HackIL 2026 - Caterpillar Challenge}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+As the heavy machinery industry faces a widening skills gap and a growing imperative to maximize equipment uptime, traditional manual inspections are no longer sufficient. We present \textbf{CAugmenT}, a next-generation AI powerhouse that fuses the capabilities of CAT Inspect and CAT AI Assistant. Built to address the Caterpillar HackIL26 challenge, CAugmenT is an intelligent, voice-first, multimodal application. By analyzing live camera feeds, operator voice narration, and engine acoustic signatures, CAugmenT identifies subtle wear patterns, coaches operators in real-time, and seamlessly funnels anomalies into the CAT dealer ecosystem. This paper details the system architecture, underlying multimodal AI components, and the economic rationale for deploying CAugmenT to improve safety, accelerate operations, and drive aftermarket parts revenue.
+\end{abstract}
+
+\section{Introduction: The Strategic Context}
+Caterpillar is navigating a pivotal macroeconomic shift. To win in 2026 and beyond, solutions must address three critical business pillars:
+\begin{enumerate}
+    \item \textbf{The "Silver Tsunami" (The Skills Gap):} Master mechanics with 30 years of experience are retiring, leaving junior operators on the front lines.
+    \item \textbf{The \$28 Billion Services Goal:} Growth relies on doubling aftermarket parts, maintenance, and digital subscriptions. Every detected anomaly presents an opportunity to proactively service equipment.
+    \item \textbf{Zero Unplanned Downtime:} For mining and construction customers, reactive maintenance costs millions per hour. Proactive anomaly detection is critical.
+\end{enumerate}
+
+To directly address these pillars, we developed CAugmenT, an "Expertise Multiplier." It transcends the traditional digitized PDF checklist by introducing an intelligent agent that acts as a veteran mechanic guiding a novice operator.
+
+\section{The Caterpillar Challenge (HackIL26)}
+The objective of the HackIL26 Caterpillar challenge is to reimagine how machines are inspected, reducing manual effort and improving safety with AI-powered insights. The goal is to build an AI-powered inspection experience that makes inspections safer, faster, and less costly while improving documentation quality through multimodal AI.
+
+Specifically, the challenge mandates:
+\begin{itemize}
+    \item \textbf{Multimodal Inspection:} Utilizing voice and image inputs to instantly create structured, actionable reports aligned with Cat\textsuperscript{\textregistered} Inspect standards.
+    \item \textbf{Visual Parts Identification:} Enabling operators to snap a photo to identify broken parts, returning ranked part numbers with fitment certainty to streamline logistics.
+\end{itemize}
+
+\section{System Architecture}
+CAugmenT utilizes a modern, field-ready frontend integrated with a powerful Python-based AI backend. The frontend application is built using React Native and Expo, designed specifically for the realities of a job site (e.g., bright sunlight, gloved operation).
+
+\subsection{State Management and Edge UI}
+On the device, CAugmenT utilizes \texttt{Zustand} for reactive state management (\texttt{inspectionStore}). As the operator walks around the machine, the store aggregates detected anomalies, dynamically computes an overall machine health score based on component degradation, and orchestrates the live AI feed. The user interface leverages \texttt{expo-camera} and \texttt{expo-speech} to provide an AR-style experience with Augmented Coaching, speaking actionable text-to-speech instructions back to the user without requiring them to look down at the screen. The UI is built with a Dark Charcoal background for glare reduction and Cat Yellow for primary actions, using large tap targets for gloved fingers and providing haptic feedback.
+
+\subsection{Systems Diagram}
+Figure~\ref{fig:architecture} illustrates the high-level architecture of CAugmenT, demonstrating the flow from multimodal capture on the edge device to AI adjudication on the backend.
+
+\begin{figure}[H] 
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=1.2cm and 1.2cm,
+    block/.style={rectangle, draw, rounded corners, minimum width=2.5cm, minimum height=1cm, align=center},
+    line/.style={-Latex, thick},
+    dashedline/.style={-Latex, dashed, thick}
+]
+
+% Nodes
+\node[block, fill=blue!10] (mobile) {React Native App\\(Zustand Edge State)};
+\node[block, below right=of mobile, fill=green!10] (fastapi) {GPT Agent API\\(FastAPI Backend)};
+\node[block, right=of fastapi, fill=yellow!10] (vision) {GPT-4o Vision\\(Adjudication)};
+\node[block, above=of vision, fill=red!10] (whisper) {Fast-Whisper\\(Speech-to-Text)};
+\node[block, below=of vision, fill=purple!10] (clap) {CLAP Embeddings\\(Acoustic Novelty)};
+\node[block, below=of fastapi, fill=orange!10] (pdf) {PDF \& JSON\\Generation};
+
+% Connections
+\draw[line] (mobile) -- node[above, sloped] {Images, Voice, Audio} (fastapi);
+\draw[line] (fastapi) |- (whisper);
+\draw[line] (fastapi) -- (vision);
+\draw[line] (fastapi) |- (clap);
+\draw[line] (whisper) -| node[near end, left] {Transcript} (vision);
+\draw[line] (vision) -- node[above] {Pass/Fail} (fastapi);
+\draw[line] (clap) -| node[near end, left] {Anomaly Score} (fastapi);
+\draw[line] (fastapi) -- (pdf);
+
+\end{tikzpicture}%
+}
+\caption{\textbf{CAugmenT Architecture.} The frontend captures multimodal data and updates local Zustand state, while the remote API agent orchestrates transcription, vision-based reasoning, and acoustic analysis before compiling a structured report.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Multimodal Workflows}
+CAugmenT addresses field challenges through three primary AI-driven workflows:
+
+\subsection{Multimodal Inspection}
+A hands-free, continuous vision and voice capture engine. Operators narrate their walkaround (e.g., Daily Walkaround for a Cat Wheel Loader or Excavator), and the AI handles data entry. The remote backend uses \texttt{Fast-Whisper} for transcription and \texttt{GPT-4o} for evaluating the visual state of the machine against the generated transcript. This enables an "Augmented Coaching" paradigm, where the system immediately alerts users to critical failures using Text-to-Speech (TTS), outputting actionable lockout/tagout procedures directly through the headset. This flow also dynamically generates checklist prompts from equipment PDF manuals and automatically fills traditional safety PDFs.
+
+\subsection{Visual Parts Picker (1-Click Service Funnel)}
+To address the Visual Parts Identification challenge, CAugmenT includes a Part Picker module. When an operator identifies a damaged component, they capture an image. The backend evaluates the image against \texttt{cat\_parts\_all.jsonl}, generating a physical signature profile. It then employs an LLM ranker to select the closest matching part from the catalog, returning specific CAT Part Numbers with direct call-to-actions for ordering. This accelerates the supply chain and directly contributes to aftermarket revenue growth.
+
+\subsection{Acoustic Engine Analyzer}
+Visual inspections miss internal mechanical degradation. CAugmenT features an Engine Analyzer that records engine audio clips (.wav format) and compares them to a baseline acoustic profile (e.g., \texttt{baseline\_3066t.npz}). By utilizing CLAP (Contrastive Language-Audio Pretraining) embeddings and local novelty scoring algorithms, the system detects anomalous engine patterns, such as "deep metallic knocking", triggering predictive maintenance alerts before catastrophic failure occurs.
+
+\section{Conclusion and Impact}
+CAugmenT redefines what is possible in field operations. By treating the AI not just as a data processor but as an active participant in the inspection process, we reduce on-site risk, decrease equipment overhead, and significantly improve documentation quality. The multimodal fusion of sight, sound, and speech accelerates decision-making and standardizes reports, ensuring that every operator acts with the precision of a master mechanic. CAugmenT perfectly exemplifies the integration of CAT Inspect and CAT AI Assistant, paving the way for safer job sites and maximized operational efficiency.
+
+\end{document}
