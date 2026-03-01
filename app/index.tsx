@@ -93,12 +93,7 @@ export default function Home() {
     setSetupError(null);
     setSettingUpId(machine.id);
     try {
-      await generateChecklist({
-        part: machine.apiPart,
-        manualHint: machine.manualHint ?? 'GC',
-        forceRegenerate: false,
-        onFeedStep: pushFeedEntry,
-      });
+      // Skip API call for local testing — go straight to inspection
       setActiveMachine(machine);
       router.push('/inspection');
     } catch (err) {

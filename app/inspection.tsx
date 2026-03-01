@@ -1,16 +1,22 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Pressable,
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import * as Speech from 'expo-speech';
 import { Audio } from 'expo-av';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { Camera, useCameraDevice, useCameraPermission, useFrameProcessor } from 'react-native-vision-camera';
+import { useTensorflowModel } from 'react-native-fast-tflite';
+import { useResizePlugin } from 'vision-camera-resize-plugin';
+import { Canvas, Rect } from '@shopify/react-native-skia';
+import Animated, { useSharedValue, useAnimatedStyle, runOnJS } from 'react-native-reanimated';
 import { useFocusEffect } from '@react-navigation/native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -50,15 +56,144 @@ export default function Inspection() {
   const router = useRouter();
   const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const [permission, requestPermission] = useCameraPermissions();
+  const { hasPermission: permissionGranted, requestPermission } = useCameraPermission();
+  const permission = { granted: permissionGranted };
+  const device = useCameraDevice('back');
   const [torch, setTorch] = useState(false);
   const [recording, setRecording] = useState(false);
   const [status, setStatus] = useState('Initializing camera...');
   const [zoom, setZoom] = useState(0);
   const [focusMode, setFocusMode] = useState<'on' | 'off'>('off');
   const [focusPoint, setFocusPoint] = useState<{ x: number; y: number } | null>(null);
-  const cam = useRef<CameraView | null>(null);
+  const cam = useRef<Camera | null>(null);
   const audioRef = useRef<Audio.Recording | null>(null);
+
+  const tfModel = useTensorflowModel(require('../assets/model.tflite'));
+  const model = tfModel.state === 'loaded' ? tfModel.model : undefined;
+  const { resize } = useResizePlugin();
+
+  const boxX = useSharedValue(0);
+  const boxY = useSharedValue(0);
+  const boxW = useSharedValue(0);
+  const boxH = useSharedValue(0);
+  const boxOpacity = useSharedValue(0);
+  const isCapturing = useSharedValue(false);
+
+  // Debug: log model loading state
+  useEffect(() => {
+    console.log('[TFLite] Model state:', tfModel.state);
+    if (tfModel.state === 'error') {
+      console.error('[TFLite] Model load error:', tfModel.error);
+    }
+  }, [tfModel.state]);
+
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+
+  const [isPaused, setIsPaused] = useState(false);
+  const [lastPhoto, setLastPhoto] = useState<string | null>(null);
+
+  const frameProcessor = useFrameProcessor((frame) => {
+    'worklet';
+    if (!model || !isCapturing.value) return;
+
+    try {
+      const resized = resize(frame, {
+        scale: { width: 640, height: 640 },
+        pixelFormat: 'rgb',
+        dataType: 'uint8',
+      });
+
+      const outputs = model.runSync([resized as any]);
+
+      if (outputs && outputs[0]) {
+        const data = new Float32Array(outputs[0] as unknown as ArrayBuffer);
+        const N = 8400;
+
+        let bestScore = 0;
+        let bestIdx = -1;
+        for (let i = 0; i < N; i++) {
+          for (let c = 0; c < 80; c++) {
+            const logit = data[(4 + c) * N + i] ?? 0;
+            const score = 1 / (1 + Math.exp(-logit));
+            if (score > bestScore) {
+              bestScore = score;
+              bestIdx = i;
+            }
+          }
+        }
+
+        const CONFIDENCE_THRESHOLD = 0.25;
+        if (bestIdx >= 0 && bestScore > CONFIDENCE_THRESHOLD) {
+          let cx = data[0 * N + bestIdx] ?? 0;
+          let cy = data[1 * N + bestIdx] ?? 0;
+          let w = data[2 * N + bestIdx] ?? 0;
+          let h = data[3 * N + bestIdx] ?? 0;
+
+          if (cx > 1.1 || w > 1.1) {
+            cx /= 640; cy /= 640; w /= 640; h /= 640;
+          }
+
+          boxX.value = cx - w / 2;
+          boxY.value = cy - h / 2;
+          boxW.value = w;
+          boxH.value = h;
+          boxOpacity.value = 1;
+
+          console.log('[TFLite] Snapshot detection score:', bestScore.toFixed(3));
+        } else {
+          boxOpacity.value = 0;
+          console.log('[TFLite] No object detected in snapshot.');
+        }
+      }
+      isCapturing.value = false;
+      runOnJS(setIsPaused)(true);
+    } catch (e: any) {
+      console.error('[TFLite] Frame processor error:', String(e));
+      isCapturing.value = false;
+    }
+  }, [model, resize]);
+
+  const boxAnimatedStyle = useAnimatedStyle(() => ({
+    position: 'absolute',
+    left: boxX.value * windowWidth,
+    top: boxY.value * windowHeight,
+    width: boxW.value * windowWidth,
+    height: boxH.value * windowHeight,
+    opacity: boxOpacity.value,
+    borderWidth: 3,
+    borderColor: '#00ff00',
+    backgroundColor: 'rgba(0, 255, 0, 0.2)',
+    borderRadius: 8,
+    zIndex: 20,
+  }));
+
+  const handleCapture = useCallback(async () => {
+    if (isPaused) {
+      // Reset to live camera
+      setIsPaused(false);
+      setLastPhoto(null);
+      boxOpacity.value = 0;
+      setStatus('Waiting for capture...');
+    } else {
+      // Start capture & analysis
+      setStatus('Capturing & Segmenting...');
+      push({
+        id: `${Date.now()}-local-snap`,
+        role: 'system',
+        text: '📸 Snapshot captured — local TFLite analysis running...',
+      });
+      isCapturing.value = true;
+      try {
+        const photo = await cam.current?.takePhoto();
+        if (photo) {
+          setLastPhoto(`file://${photo.path}`);
+        }
+      } catch (e) {
+        console.error('[TFLite] Photo capture failed:', e);
+      }
+    }
+  }, [isPaused]);
+
   const manualTorch = useRef(false);
   const analyzingRef = useRef(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -81,7 +216,7 @@ export default function Inspection() {
       allowsRecordingIOS: false,
       playsInSilentModeIOS: true,
       staysActiveInBackground: false,
-    }).catch(() => {});
+    }).catch(() => { });
   }, []);
 
   useAutoTorch({
@@ -105,8 +240,8 @@ export default function Inspection() {
 
   const triggerTapFocus = useCallback((x: number, y: number) => {
     setFocusPoint({ x, y });
-    setFocusMode('on');
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    try { cam.current?.focus({ x, y }); } catch { }
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => { });
 
     if (focusResetTimerRef.current) {
       clearTimeout(focusResetTimerRef.current);
@@ -163,18 +298,16 @@ export default function Inspection() {
     setStatus(`Analyzing frame ${frame}...`);
 
     try {
-      const photo = await cam.current.takePictureAsync({
-        quality: 1,
-        skipProcessing: false,
-      });
-      if (!photo?.uri) {
+      const photo = await cam.current.takePhoto();
+      if (!photo?.path) {
         analyzingRef.current = false;
         return;
       }
+      const photoUri = `file://${photo.path}`;
 
       const anomaly = await analyzeFrame({
         part: machine.apiPart,
-        imageUri: photo.uri,
+        imageUri: photoUri,
         onFeedStep: (entry) => {
           if (mountedRef.current) push(entry);
         },
@@ -193,7 +326,7 @@ export default function Inspection() {
         (typeof anomaly.inspectorDirections === 'string'
           ? anomaly.inspectorDirections
           : // Defensive fallback for mixed API payload shapes.
-            (anomaly as unknown as { inspector_directions?: string | null }).inspector_directions) ??
+          (anomaly as unknown as { inspector_directions?: string | null }).inspector_directions) ??
         null;
 
       if (directionsText?.trim()) {
@@ -209,7 +342,7 @@ export default function Inspection() {
           playsInSilentModeIOS: true,
           shouldDuckAndroid: true,
           playThroughEarpieceAndroid: false,
-        }).catch(() => {});
+        }).catch(() => { });
         Speech.stop();
         const restoreRecording = () => {
           if (wasRecording && mountedRef.current) {
@@ -223,7 +356,7 @@ export default function Inspection() {
               .then(({ recording: rec }) => {
                 audioRef.current = rec;
               })
-              .catch(() => {});
+              .catch(() => { });
           }
         };
 
@@ -259,21 +392,22 @@ export default function Inspection() {
 
   useFocusEffect(
     useCallback(() => {
-      if (!permission?.granted || !machine) return () => {};
+      if (!permission?.granted || !machine) return () => { };
       if (intervalRef.current || warmupRef.current) return () => stopCaptureLoop();
 
       mountedRef.current = true;
       warmupRef.current = setTimeout(() => {
         warmupRef.current = null;
         if (!mountedRef.current) return;
-        setStatus('Scanning...');
+        setStatus('TFLite model active — point camera at equipment');
         push({
           id: `${Date.now()}-init`,
           role: 'system',
-          text: 'Auto-capture started — point camera at equipment',
+          text: 'Camera ready — TFLite model running locally (network calls disabled)',
         });
-        captureAndAnalyze();
-        intervalRef.current = setInterval(captureAndAnalyze, CAPTURE_INTERVAL_MS);
+        // Network capture disabled for local TFLite testing
+        // captureAndAnalyze();
+        // intervalRef.current = setInterval(captureAndAnalyze, CAPTURE_INTERVAL_MS);
       }, CAMERA_WARMUP_MS);
 
       return () => stopCaptureLoop();
@@ -419,14 +553,22 @@ export default function Inspection() {
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <GestureDetector gesture={cameraGesture}>
         <View style={StyleSheet.absoluteFill}>
-          <CameraView
-            ref={cam}
-            style={StyleSheet.absoluteFill}
-            facing="back"
-            enableTorch={torch}
-            zoom={zoom}
-            autofocus={focusMode}
-          />
+          {device && (
+            <Camera
+              ref={cam}
+              style={StyleSheet.absoluteFill}
+              device={device}
+              isActive={true}
+              photo={true}
+              torch={torch ? 'on' : 'off'}
+              zoom={Number(zoom) + 1}
+              frameProcessor={frameProcessor}
+            />
+          )}
+          {isPaused && lastPhoto && (
+            <Image source={{ uri: lastPhoto }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          )}
+          <Animated.View style={boxAnimatedStyle} pointerEvents="none" />
           {focusPoint ? (
             <View
               pointerEvents="none"
@@ -493,6 +635,13 @@ export default function Inspection() {
 
         <Pressable onPress={toggleRecording}>
           <VoiceOrb active={recording} />
+        </Pressable>
+
+        <Pressable
+          style={[styles.sideBtn, isPaused && { backgroundColor: 'rgba(255,255,255,0.12)' }]}
+          onPress={handleCapture}
+        >
+          <Icon name={isPaused ? "refresh-cw" : "camera"} size={22} color={isPaused ? colors.accent : "white"} />
         </Pressable>
 
         <Pressable style={styles.sideBtn} onPress={finishInspection}>

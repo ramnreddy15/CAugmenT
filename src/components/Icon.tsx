@@ -2,7 +2,7 @@ import React from 'react';
 import Svg, { Path, Circle } from 'react-native-svg';
 
 type Props = {
-  name: 'bolt' | 'mic' | 'stop' | 'check' | 'chevron-right' | 'star' | 'star-outline';
+  name: 'bolt' | 'mic' | 'stop' | 'check' | 'chevron-right' | 'star' | 'star-outline' | 'camera' | 'refresh-cw';
   size?: number;
   color?: string;
 };
@@ -85,6 +85,20 @@ export const Icon = ({ name, size = 24, color = '#FFFFFF' }: Props) => {
             strokeWidth={1.5}
             strokeLinejoin="round"
           />
+        </Svg>
+      );
+    case 'camera':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+          <Path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+          <Circle cx="12" cy="13" r="4" />
+        </Svg>
+      );
+    case 'refresh-cw':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+          <Path d="M23 4v6h-6" />
+          <Path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
         </Svg>
       );
     default:

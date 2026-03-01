@@ -9,6 +9,12 @@
     "plugins": [
       "expo-router",
       [
+        "react-native-vision-camera",
+        {
+          "cameraPermissionText": "Allow EagleZero to access your camera for inspections."
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "Allow EagleZero to access your camera for inspections.",
@@ -21,6 +27,15 @@
           "microphonePermission": "Allow EagleZero to record audio notes."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "896918aa-cc30-4672-b27a-2f87febf12f6"
+      }
+    },
+    "android": {
+      "package": "com.romiovictor123.eaglezero"
+    }
   }
 }
